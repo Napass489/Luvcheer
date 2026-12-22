@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luvcheer Store Payment</title>
+
+  <!-- Meta Description & Open Graph สำหรับแสดงตัวอย่างเมื่อแชร์ลิงก์ -->
+  <meta name="description" content="หน้าชำระเงินอย่างเป็นทางการของ Luvcheer Store รองรับการโอนผ่านธนาคารกสิกรไทยและทรูมันนี่ วอลเล็ท สะดวก รวดเร็ว และตรวจสอบง่าย" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Luvcheer Store Payment" />
+  <meta property="og:description" content="หน้าชำระเงินอย่างเป็นทางการของ Luvcheer Store รองรับการโอนผ่านธนาคารกสิกรไทยและทรูมันนี่ วอลเล็ท สะดวก รวดเร็ว และตรวจสอบง่าย" />
+  <meta property="og:image" content="https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Luvcheer Store Payment" />
+  <meta name="twitter:description" content="หน้าชำระเงินอย่างเป็นทางการของ Luvcheer Store รองรับการโอนผ่านธนาคารกสิกรไทยและทรูมันนี่ วอลเล็ท สะดวก รวดเร็ว และตรวจสอบง่าย" />
+  <meta name="twitter:image" content="https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg" />
+  <link rel="icon" type="image/jpeg" href="https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js สำหรับเล่นเสียงเพลงดนตรีจริง (ไม่ต้องพึ่งลิงก์ไฟล์เสียงภายนอก) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Supabase JS Client v2 สำหรับเชื่อมต่อฐานข้อมูลและพื้นที่เก็บไฟล์สื่อจริง -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: คงฟอนต์เดิม Mitr, Mali & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Mitr:wght@400;500;600&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Mitr', 'Prompt', 'sans-serif'],
+            cute: ['Mali', 'Mitr', 'sans-serif'],
+            body: ['Prompt', 'sans-serif'],
+          },
+          colors: {
+            berry: {
+              50: '#FFF0F6',
+              100: '#FFE0EC',
+              200: '#FFC2DA',
+              300: '#FF94BE',
+              400: '#F05E92',
+              500: '#E2437C',
+              600: '#C8255C',
+              700: '#A61B4B',
+              800: '#7D173D',
+              900: '#562441',
+            }
+          },
+          boxShadow: {
+            'card-soft': '0 8px 24px -4px rgba(200, 37, 92, 0.10), 0 2px 6px -1px rgba(200, 37, 92, 0.05)',
+            'hero-pink': '0 14px 30px -8px rgba(226, 67, 124, 0.38)',
+            'btn-berry': '0 4px 12px rgba(200, 37, 92, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ตัวแปรโทนสีหลัก (ค่าเริ่มต้น: โทนชมพูพาสเทลตามดีไซน์เดิม และปรับเปลี่ยนได้จากหลังบ้าน) */
+    :root {
+      --bg-grad: radial-gradient(circle at 50% 0%, #FFF7FA 0%, #FFEAF2 55%, #FFE2EE 100%);
+      --canvas-grad: linear-gradient(180deg, #FFF5F9 0%, #FFF9FB 45%, #FFEBF3 100%);
+      --canvas-shadow: 0 20px 60px -15px rgba(200, 37, 92, 0.22);
+      --card-shadow: 0 8px 24px -4px rgba(200, 37, 92, 0.10), 0 2px 6px -1px rgba(200, 37, 92, 0.05);
+      --amount-bg: linear-gradient(135deg, #FDE8F3 0%, #F5E1FF 52%, #EAE3FF 100%);
+      --amount-border: rgba(233, 213, 255, 0.85);
+      --amount-shadow: 0 10px 24px -10px rgba(200, 37, 92, 0.22);
+      --amount-label: #7E3A7A;
+      --amount-text: #8B3280;
+      --amount-currency: #9D3B8D;
+      --primary: #C8255C;
+      --primary-hover: #B81D53;
+      --primary-soft: #FFE0EC;
+      --primary-pale: #FFF0F6;
+      --border-soft: #FBCFE8;
+      --divider-color: #F9A8D4;
+      --text-main: #562441;
+      --text-sub: #6F405B;
+      --text-muted: #8A4D73;
+      --btn-grad: linear-gradient(180deg, #CF2963 0%, #B81D53 100%);
+      --btn-shadow: 0 4px 12px rgba(200, 37, 92, 0.28);
+      --cd-grad: linear-gradient(135deg, #FBCFE8 0%, #E9D5FF 55%, #DDD6FE 100%);
+      --cd-hole-border: #E3B5F3;
+      --cd-badge-grad: linear-gradient(135deg, #FCE7F3 0%, #E9D5FF 100%);
+      --note-1: #E879F9;
+      --note-2: #C084FC;
+      --note-3: #F472B6;
+      --detail-bg: #FFF8FB;
+      --detail-icon: #E05C8A;
+      --scroll-track: #FFF0F6;
+      --scroll-thumb: #F4A3C1;
+      --modal-header-grad: linear-gradient(90deg, #F05E92 0%, #C8255C 100%);
+    }
+
+    /* พื้นหลังพาสเทลแบบนุ่มนวล รองรับการเปลี่ยนธีมสี */
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    /* ฟอนต์หัวข้อกลมมนเหมือนต้นแบบ */
+    .font-title {
+      font-family: 'Mitr', sans-serif;
+    }
+
+    /* เอฟเฟกต์กรอบหน้ามือถือเมื่อเปิดบน iPad/คอมพิวเตอร์ */
+    .shop-canvas {
+      background: var(--canvas-grad);
+      box-shadow: var(--canvas-shadow);
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    /* การ์ดเงาอ่อนตามโทนสี */
+    .theme-card-soft {
+      box-shadow: var(--card-shadow);
+      border-color: var(--border-soft);
+    }
+
+    /* กราดิเอนต์การ์ดยอดที่ต้องโอน */
+    .amount-card-bg {
+      background: var(--amount-bg);
+      border-color: var(--amount-border);
+      box-shadow: var(--amount-shadow);
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+
+    /* ปุ่มหลักและปุ่มคัดลอกตามโทนสีที่เลือก */
+    .btn-berry {
+      background: var(--btn-grad);
+      box-shadow: var(--btn-shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, background 0.3s ease;
+    }
+    .btn-berry:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-berry:active {
+      transform: scale(0.96);
+    }
+
+    /* สีข้อความและเส้นคั่นที่ผูกกับธีม */
+    .theme-text-primary { color: var(--primary); }
+    .theme-text-main { color: var(--text-main); }
+    .theme-text-sub { color: var(--text-sub); }
+    .theme-text-muted { color: var(--text-muted); }
+    .theme-border-soft { border-color: var(--border-soft); }
+    .theme-bg-pale { background-color: var(--primary-pale); }
+    .theme-bg-soft { background-color: var(--primary-soft); }
+    .theme-divider-left {
+      background: linear-gradient(to right, transparent, var(--divider-color), var(--divider-color));
+    }
+    .theme-divider-right {
+      background: linear-gradient(to left, transparent, var(--divider-color), var(--divider-color));
+    }
+    .theme-modal-header {
+      background: var(--modal-header-grad);
+    }
+
+    /* แอนิเมชันลอยเบาๆ สำหรับมาสคอต */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ซ่อนลูกศร input number */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* แอนิเมชันแผ่นเสียงหมุน */
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-vinyl {
+      animation: spinVinyl 7s linear infinite;
+    }
+    .animate-vinyl.paused {
+      animation-play-state: paused;
+    }
+
+    /* ดีไซน์แผ่นเสียงสไตล์ซีดีพาสเทลตามต้นแบบ */
+    .cd-disc-outer {
+      background: var(--cd-grad);
+      box-shadow: 0 5px 14px rgba(147, 51, 234, 0.14), 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    /* โน้ตดนตรีลอยฟุ้งออกจากแผ่นเสียง */
+    @keyframes floatNoteA {
+      0% { opacity: 0; transform: translate(0, 4px) scale(0.65) rotate(-12deg); }
+      25% { opacity: 1; }
+      75% { opacity: 0.85; }
+      100% { opacity: 0; transform: translate(-12px, -24px) scale(1.05) rotate(14deg); }
+    }
+    @keyframes floatNoteB {
+      0% { opacity: 0; transform: translate(0, 6px) scale(0.6) rotate(10deg); }
+      25% { opacity: 1; }
+      80% { opacity: 0.8; }
+      100% { opacity: 0; transform: translate(9px, -28px) scale(1) rotate(-14deg); }
+    }
+    @keyframes floatNoteC {
+      0% { opacity: 0; transform: translate(0, 4px) scale(0.55) rotate(-6deg); }
+      30% { opacity: 0.95; }
+      80% { opacity: 0.6; }
+      100% { opacity: 0; transform: translate(-2px, -30px) scale(0.95) rotate(10deg); }
+    }
+    .music-note-1 { animation: floatNoteA 2.6s ease-out infinite; color: var(--note-1); }
+    .music-note-2 { animation: floatNoteB 3.1s ease-out 0.9s infinite; color: var(--note-2); }
+    .music-note-3 { animation: floatNoteC 2.9s ease-out 1.7s infinite; color: var(--note-3); }
+    .notes-paused .music-note-1,
+    .notes-paused .music-note-2,
+    .notes-paused .music-note-3 {
+      animation-play-state: paused;
+      opacity: 0;
+    }
+
+    /* Custom Scrollbar น่ารักตามโทนสี */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ==================== มุมมองที่ 1: หน้าลูกค้า (Customer Payment View) ==================== -->
+  <main id="customerView" class="w-full py-4 sm:py-8 px-2 sm:px-4 flex flex-col items-center justify-center">
+    <!-- กรอบแสดงหน้าเว็บชำระเงิน ยึดสัดส่วนและเลย์เอาต์เดิม -->
+    <div class="relative w-full max-w-[440px] shop-canvas rounded-[36px] border border-white/90 overflow-hidden pb-7">
+
+      <!-- เนื้อหาหลักภายในหน้าชำระเงิน -->
+      <div class="relative z-10 px-5 sm:px-6 pt-5 flex flex-col items-center">
+
+        <!-- 1. แถบชื่อร้านทรงกรอบแท็บโค้งมน (โลโก้กดเข้าหลังบ้านได้ + ชื่อร้าน + คำอธิบายร้าน + แผ่นเสียงหมุน) -->
+        <div class="relative w-full bg-white/95 rounded-[26px] px-3.5 py-2.5 theme-card-soft border flex items-center justify-between gap-2.5 overflow-visible">
+          <!-- ซ้าย: โลโก้ (แตะเพื่อเข้าระบบหลังบ้าน) + ชื่อร้าน + คำโปรย -->
+          <div class="flex items-center gap-3 min-w-0">
+            <button
+              id="shopLogoBtn"
+              type="button"
+              onclick="switchView('admin')"
+              title="แตะโลโก้เพื่อเข้าระบบหลังบ้านร้านค้า"
+              aria-label="แตะโลโก้เพื่อเข้าระบบหลังบ้านร้านค้า"
+              class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl theme-bg-pale border-2 theme-border-soft shadow-sm overflow-hidden shrink-0 flex items-center justify-center cursor-pointer transition-transform hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-pink-300"
+            >
+              <img
+                id="shopLogoImg"
+                src="https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg"
+                alt="โลโก้ Luvcheer Store"
+                onerror="this.src='https://placehold.co/96x96/FFE0EC/C8255C?text=LC'"
+                class="w-full h-full object-cover object-center"
+              />
+            </button>
+            <div class="min-w-0">
+              <h1 id="displayShopName" class="font-title text-[18px] sm:text-[19px] font-semibold theme-text-primary leading-tight truncate">
+                Luvcheer Store
+              </h1>
+              <p id="displayShopTagline" class="text-[11px] sm:text-xs theme-text-muted leading-snug truncate mt-0.5">
+                ยินดีต้อนรับค่ะ • โอนง่าย สะดวก ปลอดภัย
+              </p>
+            </div>
+          </div>
+
+          <!-- ขวา: แผ่นเสียงสไตล์ซีดีตามดีไซน์เดิม -->
+          <button
+            id="vinylPlayerBtn"
+            type="button"
+            onclick="toggleVinylSpin(event)"
+            title="แตะเพื่อเล่นหรือหยุดเพลง"
+            class="relative shrink-0 w-14 h-14 flex items-center justify-center focus:outline-none group"
+            aria-label="เครื่องเล่นแผ่นเสียง Luvcheer Store"
+          >
+            <!-- โน้ตดนตรีลอยฟุ้งออกมามุมแผ่นเสียง -->
+            <span class="music-note-1 pointer-events-none select-none absolute -top-1 left-0 text-[12px] font-bold">♪</span>
+            <span class="music-note-2 pointer-events-none select-none absolute -top-2 right-1 text-[13px] font-bold">♫</span>
+            <span class="music-note-3 pointer-events-none select-none absolute top-0 right-3.5 text-[10px] font-bold">♬</span>
+
+            <!-- ตัวแผ่นซีดีหมุน -->
+            <div id="vinylDiscEl" class="animate-vinyl cd-disc-outer w-[52px] h-[52px] rounded-full p-[3.5px] border-[2.5px] border-white flex items-center justify-center relative">
+              <!-- ขอบขาวด้านใน + รูปโลโก้เต็มหน้าแผ่นแบบไม่บิดเบี้ยว -->
+              <div class="w-full h-full rounded-full border-[1.5px] border-white/95 overflow-hidden theme-bg-pale relative flex items-center justify-center">
+                <img
+                  id="vinylLogoImg"
+                  src="https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg"
+                  alt="โลโก้ Luvcheer Store ในแผ่นเสียง"
+                  onerror="this.src='https://placehold.co/96x96/FFE0EC/C8255C?text=LC'"
+                  class="w-full h-full object-cover object-center"
+                />
+                <!-- แสงเงามันวาวสไตล์แผ่นซีดี -->
+                <div class="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-white/10 via-white/30 to-transparent"></div>
+                <!-- รูตรงกลางแผ่นซีดี -->
+                <div class="pointer-events-none absolute z-10 w-[16px] h-[16px] rounded-full bg-white shadow-[inset_0_1px_2px_rgba(0,0,0,0.14)]" style="border: 3px solid var(--cd-hole-border);"></div>
+              </div>
+            </div>
+
+            <!-- วงกลมโน้ตดนตรีมุมขวาล่าง -->
+            <span id="vinylNoteBadge" class="pointer-events-none absolute -bottom-0.5 -right-0.5 z-20 w-6 h-6 rounded-full border-[2.5px] border-white shadow-sm flex items-center justify-center transition-transform group-active:scale-90" style="background: var(--cd-badge-grad);">
+              <svg id="vinylNoteIcon" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5 theme-text-main">
+                <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- 2. โซนมาสคอต (ใช้รูปเดียวกับโลโก้ร้าน Luvcheer Store เป็นค่าเริ่มต้น พร้อมกรอบน่ารักไม่บิดเบี้ยว) -->
+        <div class="relative mt-2.5 w-full flex flex-col items-center">
+          <div id="mascotStageEl" class="relative z-20 w-[238px] sm:w-[254px] h-[144px] flex items-center justify-center">
+
+            <!-- กรอบรูปมาสคอต (ใช้รูปเดียวกับโลโก้เป็นค่าเริ่มต้น หรือรูปที่อัปโหลดเองจากหลังบ้าน) -->
+            <div id="mascotImgFrame" class="relative z-10 w-[124px] h-[124px] rounded-[30px] p-1.5 bg-white/95 shadow-[0_10px_24px_-6px_rgba(200,37,92,0.22)] border-2 theme-border-soft animate-float flex items-center justify-center">
+              <img
+                id="customMascotImg"
+                src="https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg"
+                alt="มาสคอต Luvcheer Store"
+                onerror="handleMascotImgError()"
+                class="w-full h-full object-cover object-center rounded-[23px]"
+              />
+              <!-- ดาวและหัวใจตกแต่งรอบกรอบมาสคอต -->
+              <span class="pointer-events-none select-none absolute -top-2.5 -left-2.5 text-sm" style="color: var(--note-3);">✦</span>
+              <span class="pointer-events-none select-none absolute -top-1.5 -right-3 text-xs" style="color: var(--note-2);">♥</span>
+              <span class="pointer-events-none select-none absolute -bottom-2 -right-2 text-sm" style="color: var(--note-1);">✦</span>
+            </div>
+
+            <!-- มาสคอต SVG สำรอง (แสดงอัตโนมัติเฉพาะกรณีโหลดรูปภาพไม่สำเร็จ) -->
+            <div id="defaultMascotSvg" class="hidden relative z-10 w-[240px] h-[142px] flex items-center justify-center animate-float">
+              <svg viewBox="0 0 240 148" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-sm">
+                <!-- ดาวตกแต่งรอบๆ -->
+                <path d="M46 14L49.5 22L58 23L51.5 28.5L53.5 37L46 32.5L38.5 37L40.5 28.5L34 23L42.5 22L46 14Z" fill="#74B9FF"/>
+                <path d="M24 92L27 98.5L34 99.5L29 104L30.5 111L24 107.5L17.5 111L19 104L14 99.5L21 98.5L24 92Z" fill="#FFE066"/>
+                <path d="M204 94L207 100.5L214 101.5L209 106L210.5 113L204 109.5L197.5 113L199 106L194 101.5L201 100.5L204 94Z" fill="#FFFFFF"/>
+                <circle cx="132" cy="14" r="5" fill="#FFE066"/>
+                <circle cx="195" cy="70" r="3" stroke="#E2437C" stroke-width="1.8"/>
+                <circle cx="42" cy="66" r="3" stroke="#A78BFA" stroke-width="1.8"/>
+
+                <!-- น้องกระต่ายเกาะบนหัวด้านขวา -->
+                <g transform="translate(132, 8)">
+                  <ellipse cx="22" cy="12" rx="5.5" ry="12" transform="rotate(14 22 12)" fill="#FFF5F9" stroke="#D98BB0" stroke-width="2"/>
+                  <ellipse cx="22" cy="13" rx="2.5" ry="7" transform="rotate(14 22 13)" fill="#FFB8D4"/>
+                  <ellipse cx="34" cy="24" rx="12" ry="5.5" transform="rotate(-18 34 24)" fill="#FFF5F9" stroke="#D98BB0" stroke-width="2"/>
+                  <ellipse cx="21" cy="25" rx="14" ry="11.5" fill="#FFF8FB" stroke="#D98BB0" stroke-width="2"/>
+                  <circle cx="16" cy="24" r="1.8" fill="#562441"/>
+                  <circle cx="25" cy="26" r="1.8" fill="#562441"/>
+                  <ellipse cx="13.5" cy="27" rx="2.5" ry="1.5" fill="#FF9EBC"/>
+                  <ellipse cx="27.5" cy="29" rx="2.5" ry="1.5" fill="#FF9EBC"/>
+                  <path d="M19 27.5Q20.5 29.5 22 27.8" stroke="#562441" stroke-width="1.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- ผมด้านหลังสีชมพูพาสเทลฟูๆ -->
+                <path d="M70 55C54 68 50 96 58 118C66 132 82 134 90 128L150 128C158 134 174 132 182 118C190 96 186 68 170 55C158 34 140 26 120 26C100 26 82 34 70 55Z" fill="#FFC2DE" stroke="#E38EB5" stroke-width="2.2"/>
+                <path d="M62 78C50 86 48 104 58 116" stroke="#FF9BC8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M178 78C190 86 192 104 182 116" stroke="#FF9BC8" stroke-width="5" stroke-linecap="round"/>
+
+                <!-- หูน้องน้อยๆ ซ้าย-ขวา -->
+                <ellipse cx="78" cy="78" rx="9" ry="6" transform="rotate(-15 78 78)" fill="#FFE6DC" stroke="#DF9D9B" stroke-width="1.8"/>
+                <ellipse cx="162" cy="78" rx="9" ry="6" transform="rotate(15 162 78)" fill="#FFE6DC" stroke="#DF9D9B" stroke-width="1.8"/>
+
+                <!-- ใบหน้าจิบิ -->
+                <path d="M84 68C84 48 100 38 120 38C140 38 156 48 156 68C156 90 142 104 120 104C98 104 84 90 84 68Z" fill="#FFF0E8" stroke="#DF9D9B" stroke-width="2"/>
+
+                <!-- ผมหน้าม้า -->
+                <path d="M82 64C84 42 100 30 120 30C140 30 156 42 158 64C150 56 144 64 138 68C132 60 126 54 120 68C114 54 108 60 102 68C96 64 90 56 82 64Z" fill="#FFD1E8" stroke="#E38EB5" stroke-width="2" stroke-linejoin="round"/>
+
+                <!-- โบว์สีม่วงพาสเทลและกิ๊บน่ารัก -->
+                <g transform="translate(132, 34) rotate(12)">
+                  <path d="M12 10L0 2L2 18L12 10Z" fill="#B794F4" stroke="#805AD5" stroke-width="1.6"/>
+                  <path d="M12 10L24 2L22 18L12 10Z" fill="#C4B5FD" stroke="#805AD5" stroke-width="1.6"/>
+                  <circle cx="12" cy="10" r="3.5" fill="#9F7AEA" stroke="#805AD5" stroke-width="1.5"/>
+                </g>
+                <path d="M88 46L99 42L95 53Z" fill="#FDE047" stroke="#F59E0B" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M107 34C105 31 101 33 103 37L107 40L111 37C113 33 109 31 107 34Z" fill="#FF6B9E"/>
+
+                <!-- ดวงตากลมโตเป็นประกาย -->
+                <ellipse cx="103" cy="76" rx="8.5" ry="9.5" fill="#5D372C"/>
+                <circle cx="103" cy="78" r="5" fill="#B87A4B"/>
+                <circle cx="100" cy="72" r="3" fill="#FFFFFF"/>
+                <circle cx="106" cy="80" r="1.6" fill="#FFFFFF"/>
+
+                <ellipse cx="137" cy="76" rx="8.5" ry="9.5" fill="#5D372C"/>
+                <circle cx="137" cy="78" r="5" fill="#B87A4B"/>
+                <circle cx="134" cy="72" r="3" fill="#FFFFFF"/>
+                <circle cx="140" cy="80" r="1.6" fill="#FFFFFF"/>
+
+                <!-- แก้มชมพูและปากยิ้มร่าเริง -->
+                <ellipse cx="92" cy="85" rx="6" ry="3.5" fill="#FF9EBC" fill-opacity="0.7"/>
+                <ellipse cx="148" cy="85" rx="6" ry="3.5" fill="#FF9EBC" fill-opacity="0.7"/>
+                <path d="M114 86C114 86 120 84 126 86C126 93 123 96 120 96C117 96 114 93 114 86Z" fill="#E8637A"/>
+                <path d="M116 92C118 90 122 90 124 92C123 95 117 95 116 92Z" fill="#FF9EB5"/>
+
+                <!-- ตัวชุดน่ารัก -->
+                <path d="M98 104H142L148 136H92L98 104Z" fill="#FFFFFF" stroke="#E38EB5" stroke-width="2"/>
+                <path d="M112 104L120 118L128 104" fill="#FFD1E8"/>
+                <circle cx="120" cy="116" r="4" fill="#FF7AA8"/>
+
+                <!-- โทรศัพท์ด้านซ้าย -->
+                <g transform="translate(68, 92) rotate(-18)">
+                  <rect x="0" y="0" width="32" height="44" rx="6" fill="#A78BFA" stroke="#7C3AED" stroke-width="2"/>
+                  <rect x="3" y="4" width="26" height="36" rx="3" fill="#FFF5F9"/>
+                  <rect x="6" y="8" width="20" height="7" rx="2" fill="#F472B6"/>
+                  <rect x="6" y="18" width="14" height="3" rx="1.5" fill="#FBCFE8"/>
+                  <rect x="6" y="23" width="20" height="3" rx="1.5" fill="#FBCFE8"/>
+                  <circle cx="16" cy="33" r="4" fill="#34D399"/>
+                </g>
+
+                <!-- โทรศัพท์ด้านขวา -->
+                <g transform="translate(144, 88) rotate(18)">
+                  <rect x="0" y="0" width="30" height="42" rx="6" fill="#818CF8" stroke="#4F46E5" stroke-width="2"/>
+                  <rect x="3" y="4" width="24" height="34" rx="3" fill="#EFF6FF"/>
+                  <rect x="6" y="8" width="18" height="6" rx="2" fill="#60A5FA"/>
+                  <rect x="6" y="17" width="12" height="3" rx="1.5" fill="#BFDBFE"/>
+                  <rect x="6" y="22" width="18" height="3" rx="1.5" fill="#BFDBFE"/>
+                  <rect x="8" y="29" width="14" height="5" rx="2.5" fill="#3B82F6"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3. ชื่อบัญชี • ชื่อผู้รับเงิน -->
+          <div class="relative z-20 mt-2 px-2 max-w-full">
+            <p id="displayAccountHolder" class="font-title text-[14.5px] sm:text-[15px] theme-text-main text-center truncate">
+              ชื่อบัญชี • พรทิพย์ อินสว่าง
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. การ์ดหลัก "ยอดที่ต้องโอน" (นำระบบล็อกยอดออก แสดงเฉพาะยอดเงินที่ต้องโอนตามความต้องการ) -->
+        <section class="relative w-full max-w-[328px] mt-2.5">
+          <div class="relative z-20 w-full rounded-[22px] amount-card-bg pt-2.5 pb-3.5 px-4 text-center border">
+            <!-- หัวข้อยอดที่ต้องโอน -->
+            <p class="font-title text-[13px] sm:text-[13.5px] font-medium tracking-wide" style="color: var(--amount-label);">
+              ยอดที่ต้องโอน
+            </p>
+
+            <!-- กล่องแสดงยอดเงินสีขาวมินิมอล -->
+            <div class="relative mt-1.5 bg-white/95 rounded-xl py-2 px-3 border theme-border-soft shadow-[inset_0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-center gap-1.5">
+              <span class="font-title text-[22px] sm:text-[24px] font-semibold leading-none" style="color: var(--amount-currency);">฿</span>
+              <span id="displayAmountText" class="font-title text-[25px] sm:text-[28px] font-semibold leading-none tracking-tight tabular-nums" style="color: var(--amount-text);">
+                150.00
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. เส้นคั่นหัวข้อ "ช่องทางโอนเงิน" -->
+        <div class="w-full mt-5 mb-3.5 flex items-center gap-3 px-1">
+          <div class="flex-1 h-[2px] rounded-full theme-divider-left"></div>
+          <h2 class="font-title text-[19px] font-medium theme-text-main whitespace-nowrap">ช่องทางโอนเงิน</h2>
+          <div class="flex-1 h-[2px] rounded-full theme-divider-right"></div>
+        </div>
+
+        <!-- 6. รายการการ์ดช่องทางโอนเงิน + การ์ดรายละเอียด -->
+        <div id="paymentCardsContainer" class="w-full flex flex-col gap-3">
+          <!-- จะถูกสร้างโดย JavaScript -->
+        </div>
+
+        <!-- 7. ช่องทางการติดต่อร้านค้า (LINE / Facebook / Instagram) -->
+        <div id="socialContactSection" class="w-full mt-4 pt-3 border-t theme-border-soft">
+          <!-- แถบปุ่มลัดช่องทางการติดต่อ (Render จาก State เพื่อให้หลังบ้านแก้ไขได้) -->
+          <div id="socialContactBar" class="grid grid-cols-3 gap-2">
+            <!-- Render โดย JavaScript -->
+          </div>
+        </div>
+
+        <!-- หมายเหตุท้ายหน้า -->
+        <p class="mt-3 text-[11px] text-center theme-text-muted opacity-70 leading-relaxed">
+          Luvcheer Store Payment • สะดวก ปลอดภัย ตรวจสอบง่าย
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== มุมมองที่ 2: ระบบหลังบ้านร้านค้า (Supabase Admin Backoffice) ==================== -->
+  <main id="adminView" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- ด่านเข้าสู่ระบบแอดมิน (ป้องกันไม่ให้บุคคลทั่วไปแก้ไขข้อมูลร้าน) -->
+    <section id="adminAuthGate" class="max-w-md mx-auto my-6 sm:my-12">
+      <div class="bg-white/95 rounded-[32px] p-6 sm:p-8 theme-card-soft border text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl theme-bg-pale border-2 theme-border-soft overflow-hidden shadow-sm mb-4">
+          <img
+            id="adminLoginLogoImg"
+            src="https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg"
+            alt="โลโก้ Luvcheer Store"
+            onerror="this.src='https://placehold.co/96x96/FFE0EC/C8255C?text=LC'"
+            class="w-full h-full object-cover object-center"
+          />
+        </div>
+        <h2 class="font-title text-xl font-semibold theme-text-main">เข้าสู่ระบบหลังบ้านร้านค้า</h2>
+        <p class="text-xs theme-text-muted mt-1 leading-relaxed">
+          เข้าสู่ระบบด้วยบัญชีแอดมิน (Supabase Auth) เพื่อจัดการข้อมูลร้าน โทนสี โลโก้ และเพลงประกอบ
+        </p>
+
+        <!-- ฟอร์มล็อกอิน -->
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="mt-5 space-y-3.5 text-left">
+          <div>
+            <label for="adminLoginEmail" class="block text-xs font-medium theme-text-muted mb-1">อีเมลแอดมิน</label>
+            <input
+              id="adminLoginEmail"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="admin@example.com"
+              class="w-full px-4 py-2.5 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm"
+            />
+          </div>
+          <div>
+            <label for="adminLoginPassword" class="block text-xs font-medium theme-text-muted mb-1">รหัสผ่าน</label>
+            <input
+              id="adminLoginPassword"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm"
+            />
+          </div>
+
+          <div id="adminLoginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 leading-relaxed"></div>
+
+          <button
+            id="adminLoginSubmitBtn"
+            type="submit"
+            class="w-full py-3 rounded-2xl btn-berry text-white font-title text-sm font-medium"
+          >
+            เข้าสู่ระบบหลังบ้าน
+          </button>
+        </form>
+
+        <!-- กรณีล็อกอินแล้วแต่ UID ไม่ตรงกับแอดมินที่กำหนด -->
+        <div id="adminUnauthorizedBox" class="hidden mt-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center space-y-3">
+          <p class="text-xs font-medium text-rose-800">
+            บัญชีนี้ไม่มีสิทธิ์จัดการหลังบ้านร้าน Luvcheer Store
+          </p>
+          <p id="unauthorizedUidText" class="text-[11px] text-rose-600 break-all font-mono"></p>
+          <button
+            type="button"
+            onclick="handleAdminLogout(false)"
+            class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-all"
+          >
+            ออกจากระบบและเปลี่ยนบัญชี
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onclick="switchView('customer')"
+          class="mt-4 w-full py-2.5 rounded-2xl theme-bg-pale hover:opacity-90 theme-text-main font-title text-xs sm:text-sm font-medium transition-all"
+        >
+          ← กลับไปหน้าชำระเงินลูกค้า
+        </button>
+      </div>
+    </section>
+
+    <!-- เนื้อหาหลังบ้าน (แสดงเฉพาะเมื่อล็อกอินด้วย UID แอดมินที่ถูกต้องแล้ว) -->
+    <div id="adminDashboardContent" class="hidden">
+      <!-- แบนเนอร์แสดงสถานะการเชื่อมต่อฐานข้อมูลจริง -->
+      <div id="dbStatusBanner" class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-start gap-3">
+          <div id="dbStatusIconWrap" class="p-2 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="dbStatusTitle" class="font-title text-base font-medium text-emerald-900">ระบบหลังบ้าน Luvcheer Store — เชื่อมต่อฐานข้อมูล Supabase แล้ว</h2>
+              <span id="adminUserEmailBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/80 text-emerald-800 border border-emerald-200"></span>
+            </div>
+            <p id="dbStatusDesc" class="text-xs sm:text-sm text-emerald-800/90 mt-0.5">
+              การแก้ไขข้อมูลร้าน โทนสี รูปภาพ และไฟล์เพลงจะถูกบันทึกลงฐานข้อมูลจริงและแสดงผลเหมือนกันบนทุกอุปกรณ์
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="switchView('customer')" class="px-3.5 py-2 rounded-xl btn-berry text-white text-xs font-medium shadow-sm flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            กลับหน้าลูกค้า
+          </button>
+          <button type="button" onclick="openResetConfirmModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 text-xs font-medium transition-all">
+            รีเซ็ตค่าเริ่มต้นร้าน
+          </button>
+          <button type="button" onclick="handleAdminLogout(true)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-medium transition-all">
+            ออกจากระบบ
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบเมนูย่อยของหลังบ้าน -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button onclick="switchAdminTab('settings')" id="adminTab-settings" class="admin-subtab px-4 py-2.5 rounded-2xl text-sm font-medium btn-berry text-white shadow-sm flex items-center gap-2 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          ตั้งค่าหน้าชำระเงิน
+        </button>
+        <button onclick="switchAdminTab('linkgen')" id="adminTab-linkgen" class="admin-subtab px-4 py-2.5 rounded-2xl text-sm font-medium bg-white theme-text-main border theme-border-soft hover:opacity-90 flex items-center gap-2 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          สร้างลิงก์เรียกเก็บเงิน
+        </button>
+      </div>
+
+      <!-- ===== แท็บ 1: ตั้งค่าหน้าชำระเงิน + เปลี่ยนโทนสีร้าน ===== -->
+      <div id="adminPanel-settings" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- คอลัมน์ซ้าย: ข้อมูลร้าน ยอดเงิน โทนสี และภาพมาสคอต -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 theme-card-soft border">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-title text-lg font-medium theme-text-main">ข้อมูลร้านค้าและยอดโอน</h3>
+              <span id="dataOriginBadge" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">ซิงก์กับฐานข้อมูลจริง</span>
+            </div>
+
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-medium theme-text-muted mb-1">ชื่อร้าน (แถบด้านบน)</label>
+                  <input id="inputShopName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium theme-text-muted mb-1">คำโปรยเล็กๆ ใต้ชื่อร้าน</label>
+                  <input id="inputShopTagline" type="text" class="w-full px-3.5 py-2.5 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium theme-text-muted mb-1">ชื่อบัญชี • ชื่อผู้รับเงิน</label>
+                <input id="inputAccountHolder" type="text" class="w-full px-3.5 py-2.5 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium theme-text-muted mb-1">ยอดที่ต้องโอนเริ่มต้น (บาท)</label>
+                <input id="inputAmount" type="number" step="0.01" min="0" class="w-full px-3.5 py-2.5 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm font-semibold theme-text-primary" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium theme-text-muted mb-1">ข้อความรายละเอียดด้านล่าง</label>
+                <input id="inputDetails" type="text" class="w-full px-3.5 py-2.5 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm" />
+              </div>
+
+              <!-- ช่องทางการติดต่อร้านค้า (LINE / Facebook / Instagram) -->
+              <div class="pt-2 border-t theme-border-soft space-y-3">
+                <p class="text-xs font-semibold theme-text-primary">ช่องทางการติดต่อร้านค้า</p>
+                <div>
+                  <label class="block text-xs font-medium theme-text-muted mb-1">ลิงก์ LINE</label>
+                  <input id="inputLineUrl" type="url" placeholder="https://lin.ee/..." class="w-full px-3.5 py-2 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium theme-text-muted mb-1">ลิงก์ Facebook</label>
+                  <input id="inputFacebookUrl" type="url" placeholder="https://www.facebook.com/..." class="w-full px-3.5 py-2 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium theme-text-muted mb-1">ลิงก์ Instagram</label>
+                  <input id="inputInstagramUrl" type="url" placeholder="https://www.instagram.com/..." class="w-full px-3.5 py-2 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- เปลี่ยนรูปโลโก้ร้าน (อัปโหลดขึ้น Supabase Storage หรือวางลิงก์รูปภาพ) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 theme-card-soft border">
+            <h3 class="font-title text-lg font-medium theme-text-main mb-1">รูปโลโก้ร้าน</h3>
+            <p class="text-xs theme-text-muted mb-3">
+              เปลี่ยนรูปโลโก้มุมซ้ายบนและบนแผ่นเสียง (อัปโหลดเก็บขึ้น Supabase Storage หรือวางลิงก์รูปภาพได้ทันที)
+            </p>
+            <div class="flex items-center gap-3.5 mb-3">
+              <div class="w-14 h-14 rounded-2xl theme-bg-pale border-2 theme-border-soft overflow-hidden shrink-0 shadow-sm">
+                <img
+                  id="adminLogoPreviewImg"
+                  src="https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg"
+                  alt="ตัวอย่างโลโก้ร้าน"
+                  onerror="this.src='https://placehold.co/96x96/FFE0EC/C8255C?text=LC'"
+                  class="w-full h-full object-cover object-center"
+                />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="cursor-pointer px-4 py-2 rounded-xl theme-bg-soft hover:opacity-90 theme-text-primary text-xs font-medium transition-all flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  อัปโหลดรูปโลโก้ใหม่
+                  <input id="logoFileInput" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="clearCustomLogo()" class="px-3 py-2 rounded-xl border theme-border-soft text-xs theme-text-muted hover:opacity-80">
+                  ใช้โลโก้เริ่มต้น
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="inputLogoUrl" class="block text-xs font-medium theme-text-muted mb-1">หรือวางลิงก์รูปภาพโลโก้ (URL)</label>
+              <input id="inputLogoUrl" type="url" placeholder="https://..." oninput="handleLogoUrlPreview(this.value)" class="w-full px-3.5 py-2 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <!-- อัปโหลดรูปมาสคอตจริงของร้าน -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 theme-card-soft border">
+            <h3 class="font-title text-lg font-medium theme-text-main mb-1">รูปมาสคอตหน้าร้าน</h3>
+            <p class="text-xs theme-text-muted mb-3">
+              ค่าเริ่มต้นใช้รูปเดียวกับโลโก้ร้าน Luvcheer Store และสามารถอัปโหลดรูปใหม่ขึ้น Supabase Storage มาแทนได้ทุกเมื่อ
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="cursor-pointer px-4 py-2 rounded-xl theme-bg-soft hover:opacity-90 theme-text-primary text-xs font-medium transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                เลือกไฟล์รูปมาสคอตใหม่
+                <input id="mascotFileInput" type="file" accept="image/*" onchange="handleMascotUpload(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="clearCustomMascot()" class="px-3.5 py-2 rounded-xl border theme-border-soft text-xs theme-text-muted hover:opacity-80">
+                ใช้รูปโลโก้ร้านเป็นมาสคอต
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- คอลัมน์ขวา: จัดการช่องทางโอนเงิน โทนสี และไฟล์เพลง -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 theme-card-soft border">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-title text-lg font-medium theme-text-main">ช่องทางโอนเงิน</h3>
+                <p class="text-xs theme-text-muted">แก้ไขเลขบัญชี หรือเปิด-ปิดช่องทางที่แสดงหน้าลูกค้า</p>
+              </div>
+              <button type="button" onclick="addNewPaymentChannel()" class="px-3.5 py-2 rounded-xl theme-bg-soft hover:opacity-90 theme-text-primary text-xs font-medium flex items-center gap-1 transition-all">
+                + เพิ่มช่องทาง
+              </button>
+            </div>
+
+            <div id="adminChannelsList" class="space-y-3">
+              <!-- Render โดย JS -->
+            </div>
+          </div>
+
+          <!-- ปรับแต่งโทนสีเว็บไซต์ (เลือกโทนพาสเทลสำเร็จรูป หรือตั้งกำหนดสีหลักและสีรองเอง) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 theme-card-soft border">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="font-title text-lg font-medium theme-text-main">โทนสีเว็บไซต์</h3>
+              <span id="activeThemeLabel" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium theme-bg-soft theme-text-primary">ชมพูพาสเทล</span>
+            </div>
+            <p class="text-xs theme-text-muted mb-3">
+              เลือกโทนสีสำเร็จรูป หรือจิ้มสีและใส่รหัสสี HEX เพื่อกำหนดโทนสีร้านเองได้ทันที
+            </p>
+
+            <div id="themePresetsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
+              <!-- Render โดย JS -->
+            </div>
+
+            <div class="p-3.5 rounded-2xl theme-bg-pale border theme-border-soft space-y-2.5">
+              <p class="text-xs font-medium theme-text-main">ตั้งกำหนดโทนสีเอง (Custom Theme)</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="inputCustomPrimaryHex" class="block text-[11px] theme-text-muted mb-1">สีหลัก (ปุ่ม / หัวข้อ)</label>
+                  <div class="flex items-center gap-2">
+                    <input id="inputCustomThemeColor" type="color" value="#C8255C" oninput="handleCustomColorPicker('primary', this.value)" class="w-9 h-9 rounded-xl border theme-border-soft bg-white p-0.5 cursor-pointer shrink-0" />
+                    <input id="inputCustomPrimaryHex" type="text" value="#C8255C" maxlength="7" oninput="handleCustomHexInput('primary', this.value)" placeholder="#C8255C" class="w-full px-2.5 py-1.5 rounded-xl border theme-border-soft bg-white text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-pink-300" />
+                  </div>
+                </div>
+                <div>
+                  <label for="inputCustomAccentHex" class="block text-[11px] theme-text-muted mb-1">สีรอง (การ์ดยอด / ไล่เฉด)</label>
+                  <div class="flex items-center gap-2">
+                    <input id="inputCustomAccentColor" type="color" value="#C084FC" oninput="handleCustomColorPicker('accent', this.value)" class="w-9 h-9 rounded-xl border theme-border-soft bg-white p-0.5 cursor-pointer shrink-0" />
+                    <input id="inputCustomAccentHex" type="text" value="#C084FC" maxlength="7" oninput="handleCustomHexInput('accent', this.value)" placeholder="#C084FC" class="w-full px-2.5 py-1.5 rounded-xl border theme-border-soft bg-white text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-pink-300" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- เปลี่ยนไฟล์เพลงประกอบหน้าร้าน (แผ่นเสียง) -->
+          <div class="bg-white rounded-3xl p-5 sm:p-6 theme-card-soft border">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="font-title text-lg font-medium theme-text-main">เพลงประกอบหน้าร้าน (แผ่นเสียง)</h3>
+              <span id="adminAudioBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium theme-bg-soft theme-text-primary truncate max-w-[160px]">เพลงเริ่มต้นของร้าน</span>
+            </div>
+            <p class="text-xs theme-text-muted mb-3">
+              อัปโหลดไฟล์เพลงของคุณเองขึ้น Supabase Storage (MP3, M4A, WAV, OGG สูงสุด 15MB) หรือวางลิงก์ไฟล์เสียงตรง
+            </p>
+
+            <div class="p-3 rounded-2xl theme-bg-pale border theme-border-soft mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <p class="text-[11px] theme-text-muted">เพลงที่ใช้งานอยู่</p>
+                <p id="adminAudioStatusText" class="text-xs sm:text-sm font-medium theme-text-main truncate">เพลงกล่องดนตรีเริ่มต้น (Tone.js)</p>
+              </div>
+              <button
+                id="adminAudioTestBtn"
+                type="button"
+                onclick="toggleAdminAudioTest()"
+                class="px-3.5 py-2 rounded-xl btn-berry text-white text-xs font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>ทดลองเล่น</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 mb-3">
+              <label class="cursor-pointer px-4 py-2 rounded-xl theme-bg-soft hover:opacity-90 theme-text-primary text-xs font-medium transition-all flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+                เลือกไฟล์เพลงจากเครื่อง
+                <input id="audioFileInput" type="file" accept="audio/*" onchange="handleAudioFileUpload(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="clearCustomAudio()" class="px-3.5 py-2 rounded-xl border theme-border-soft text-xs theme-text-muted hover:opacity-80">
+                ใช้เพลงเริ่มต้นของร้าน
+              </button>
+            </div>
+
+            <div>
+              <label for="inputCustomAudioUrl" class="block text-xs font-medium theme-text-muted mb-1">หรือวางลิงก์ไฟล์เพลงตรง (เช่น .mp3)</label>
+              <input id="inputCustomAudioUrl" type="url" placeholder="https://example.com/song.mp3" class="w-full px-3.5 py-2 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-xs sm:text-sm" />
+              <p class="mt-1.5 text-[10.5px] theme-text-muted opacity-80">
+                ไฟล์เพลงที่อัปโหลดจะถูกเก็บใน Supabase Storage เพื่อให้ลูกค้าเปิดฟังได้จริงบนทุกอุปกรณ์
+              </p>
+            </div>
+          </div>
+
+          <!-- ปุ่มบันทึกการตั้งค่าลง Supabase -->
+          <div class="theme-bg-pale rounded-3xl p-5 border theme-border-soft flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="text-xs theme-text-main">
+              <strong class="theme-text-primary block text-sm font-title">บันทึกขึ้นฐานข้อมูลจริง (Supabase)</strong>
+              การเปลี่ยนแปลงทั้งหมดจะถูกอัปเดตไปยังหน้าลูกค้าบนทุกเครื่องทันที
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button id="saveSettingsBtn" type="button" onclick="saveAdminSettings()" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl btn-berry text-white font-title text-sm font-medium">
+                บันทึกและดูหน้าลูกค้า
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== แท็บ 2: สร้างลิงก์เรียกเก็บเงินเฉพาะบิล ===== -->
+      <div id="adminPanel-linkgen" class="hidden max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl p-6 theme-card-soft border space-y-4">
+          <div>
+            <h3 class="font-title text-lg font-medium theme-text-main">สร้างลิงก์แสดงยอดชำระเงินเฉพาะลูกค้า</h3>
+            <p class="text-xs theme-text-muted mt-0.5">
+              ระบุยอดเงินของออเดอร์ ระบบจะสร้างลิงก์ที่เมื่อเปิดแล้วหน้าชำระเงินจะแสดงยอดที่ต้องโอนตามจำนวนที่กำหนดให้อัตโนมัติ
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium theme-text-muted mb-1">ยอดที่ต้องโอน (บาท)</label>
+            <input id="genAmount" type="number" step="0.01" min="0" value="290.00" oninput="updateGeneratedLink()" class="w-full px-3.5 py-2.5 rounded-xl border theme-border-soft focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm font-semibold theme-text-primary" />
+          </div>
+
+          <div class="p-4 rounded-2xl theme-bg-pale border theme-border-soft">
+            <label class="block text-xs font-medium theme-text-primary mb-1.5">ลิงก์พร้อมส่งให้ลูกค้า (URL Parameter)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="generatedLinkOutput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-white border theme-border-soft text-xs theme-text-main select-all" />
+              <button type="button" onclick="copyTextValue(document.getElementById('generatedLinkOutput').value, 'คัดลอกลิงก์เรียกเก็บเงินแล้ว')" class="px-4 py-2 rounded-xl btn-berry text-white text-xs font-medium shrink-0">
+                คัดลอกลิงก์
+              </button>
+            </div>
+            <button type="button" onclick="applyGeneratedBillPreview()" class="mt-3 w-full py-2.5 rounded-xl bg-white hover:opacity-90 theme-text-primary border theme-border-soft text-xs font-medium transition-all">
+              ทดลองเปิดดูยอดนี้ในหน้าลูกค้าทันที
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL: ข้อมูลแชทร้านค้า / ยืนยันรีเซ็ต ==================== -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white rounded-[28px] shadow-2xl border theme-border-soft p-6 text-center animate-pop">
+      <div id="infoModalIcon" class="w-14 h-14 mx-auto rounded-full theme-bg-soft theme-text-primary flex items-center justify-center mb-3">
+        <!-- Icon -->
+      </div>
+      <h3 id="infoModalTitle" class="font-title text-lg font-medium theme-text-main">หัวข้อ</h3>
+      <div id="infoModalBody" class="text-sm theme-text-sub mt-2 leading-relaxed"></div>
+      <div id="infoModalActions" class="mt-5 flex flex-col sm:flex-row gap-2 justify-center">
+        <!-- ปุ่ม -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[90%] max-w-sm"></div>
+
+  <!-- เครื่องเล่นไฟล์เสียงแบบกำหนดเอง (สำหรับไฟล์เพลงที่ร้านอัปโหลดหรือใส่ลิงก์จากหลังบ้าน) -->
+  <audio id="customAudioPlayer" loop preload="auto" playsinline></audio>
+
+  <script>
+    /* ============================================================================
+       1. การเชื่อมต่อฐานข้อมูล Supabase ของร้าน Luvcheer Store
+          - ทุกคนอ่านข้อมูลหน้าร้านได้ (Public Select)
+          - เฉพาะ UID แอดมินที่กำหนดเท่านั้นที่บันทึก/อัปโหลดสื่อได้ (RLS Protected)
+       ============================================================================ */
+    const SUPABASE_URL             = 'https://uhjjztrwnjcfchsqwmfy.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_A-ODOgYdeoThutsIn0nIvg_MvDu1Vu3';
+    const ADMIN_UID                = 'b646ebb2-72a9-45cf-8316-155915dca844';
+    const SETTINGS_ROW_ID          = 'luvcheer_main';
+    const STORAGE_BUCKET           = 'luvcheer-media';
+    const CACHE_KEY_CONFIG         = 'luvcheer_store_cache_v2';
+    const DEFAULT_LOGO_URL         = 'https://i.postimg.cc/JhkcSZtM/IMG-0983.jpg';
+
+    /* สร้าง Supabase Client */
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      }
+    } catch (err) {
+      console.error('ไม่สามารถสร้างการเชื่อมต่อ Supabase ได้:', err);
+    }
+
+    /* ชุดโทนสีสำเร็จรูป (ค่าเริ่มต้น: ชมพูพาสเทล) */
+    const THEME_PRESETS = {
+      pink: {
+        id: 'pink',
+        name: 'ชมพูพาสเทล',
+        swatch: '#E2437C',
+        vars: {
+          '--bg-grad': 'radial-gradient(circle at 50% 0%, #FFF7FA 0%, #FFEAF2 55%, #FFE2EE 100%)',
+          '--canvas-grad': 'linear-gradient(180deg, #FFF5F9 0%, #FFF9FB 45%, #FFEBF3 100%)',
+          '--canvas-shadow': '0 20px 60px -15px rgba(200, 37, 92, 0.22)',
+          '--card-shadow': '0 8px 24px -4px rgba(200, 37, 92, 0.10), 0 2px 6px -1px rgba(200, 37, 92, 0.05)',
+          '--amount-bg': 'linear-gradient(135deg, #FDE8F3 0%, #F5E1FF 52%, #EAE3FF 100%)',
+          '--amount-border': 'rgba(233, 213, 255, 0.85)',
+          '--amount-shadow': '0 10px 24px -10px rgba(200, 37, 92, 0.22)',
+          '--amount-label': '#7E3A7A',
+          '--amount-text': '#8B3280',
+          '--amount-currency': '#9D3B8D',
+          '--primary': '#C8255C',
+          '--primary-hover': '#B81D53',
+          '--primary-soft': '#FFE0EC',
+          '--primary-pale': '#FFF0F6',
+          '--border-soft': '#FBCFE8',
+          '--divider-color': '#F9A8D4',
+          '--text-main': '#562441',
+          '--text-sub': '#6F405B',
+          '--text-muted': '#8A4D73',
+          '--btn-grad': 'linear-gradient(180deg, #CF2963 0%, #B81D53 100%)',
+          '--btn-shadow': '0 4px 12px rgba(200, 37, 92, 0.28)',
+          '--cd-grad': 'linear-gradient(135deg, #FBCFE8 0%, #E9D5FF 55%, #DDD6FE 100%)',
+          '--cd-hole-border': '#E3B5F3',
+          '--cd-badge-grad': 'linear-gradient(135deg, #FCE7F3 0%, #E9D5FF 100%)',
+          '--note-1': '#E879F9',
+          '--note-2': '#C084FC',
+          '--note-3': '#F472B6',
+          '--detail-bg': '#FFF8FB',
+          '--detail-icon': '#E05C8A',
+          '--scroll-track': '#FFF0F6',
+          '--scroll-thumb': '#F4A3C1',
+          '--modal-header-grad': 'linear-gradient(90deg, #F05E92 0%, #C8255C 100%)'
+        }
+      },
+      rose: {
+        id: 'rose',
+        name: 'พีชโรส',
+        swatch: '#E15B72',
+        vars: {
+          '--bg-grad': 'radial-gradient(circle at 50% 0%, #FFF9F7 0%, #FFEFE9 55%, #FFE4DC 100%)',
+          '--canvas-grad': 'linear-gradient(180deg, #FFF7F5 0%, #FFFBF9 45%, #FFEBE5 100%)',
+          '--canvas-shadow': '0 20px 60px -15px rgba(225, 91, 114, 0.22)',
+          '--card-shadow': '0 8px 24px -4px rgba(225, 91, 114, 0.10), 0 2px 6px -1px rgba(225, 91, 114, 0.05)',
+          '--amount-bg': 'linear-gradient(135deg, #FFE8E5 0%, #FFE4EE 55%, #FFF0E3 100%)',
+          '--amount-border': 'rgba(253, 186, 184, 0.8)',
+          '--amount-shadow': '0 10px 24px -10px rgba(225, 91, 114, 0.22)',
+          '--amount-label': '#9F3C4E',
+          '--amount-text': '#B8334C',
+          '--amount-currency': '#D44760',
+          '--primary': '#CC3B57',
+          '--primary-hover': '#B52F49',
+          '--primary-soft': '#FFE2E6',
+          '--primary-pale': '#FFF2F4',
+          '--border-soft': '#FECDD3',
+          '--divider-color': '#FDA4AF',
+          '--text-main': '#5C2530',
+          '--text-sub': '#753F4B',
+          '--text-muted': '#965966',
+          '--btn-grad': 'linear-gradient(180deg, #DF4B66 0%, #C1334E 100%)',
+          '--btn-shadow': '0 4px 12px rgba(204, 59, 87, 0.28)',
+          '--cd-grad': 'linear-gradient(135deg, #FECDD3 0%, #FED7AA 100%)',
+          '--cd-hole-border': '#FDA4AF',
+          '--cd-badge-grad': 'linear-gradient(135deg, #FFE4E6 0%, #FFEDD5 100%)',
+          '--note-1': '#FB7185',
+          '--note-2': '#F97316',
+          '--note-3': '#F43F5E',
+          '--detail-bg': '#FFF8F7',
+          '--detail-icon': '#E15B72',
+          '--scroll-track': '#FFF1F2',
+          '--scroll-thumb': '#FDA4AF',
+          '--modal-header-grad': 'linear-gradient(90deg, #FB7185 0%, #CC3B57 100%)'
+        }
+      },
+      lavender: {
+        id: 'lavender',
+        name: 'ม่วงลาเวนเดอร์',
+        swatch: '#8B5CF6',
+        vars: {
+          '--bg-grad': 'radial-gradient(circle at 50% 0%, #FAF8FF 0%, #F1EBFF 55%, #E9E0FF 100%)',
+          '--canvas-grad': 'linear-gradient(180deg, #F9F6FF 0%, #FCFAFF 45%, #EFE8FF 100%)',
+          '--canvas-shadow': '0 20px 60px -15px rgba(124, 58, 237, 0.20)',
+          '--card-shadow': '0 8px 24px -4px rgba(124, 58, 237, 0.10), 0 2px 6px -1px rgba(124, 58, 237, 0.05)',
+          '--amount-bg': 'linear-gradient(135deg, #EFE6FF 0%, #E9DCFF 55%, #FCE7F3 100%)',
+          '--amount-border': 'rgba(216, 180, 254, 0.85)',
+          '--amount-shadow': '0 10px 24px -10px rgba(124, 58, 237, 0.20)',
+          '--amount-label': '#5B21B6',
+          '--amount-text': '#6D28D9',
+          '--amount-currency': '#7C3AED',
+          '--primary': '#7C3AED',
+          '--primary-hover': '#6D28D9',
+          '--primary-soft': '#EDE9FE',
+          '--primary-pale': '#F5F3FF',
+          '--border-soft': '#DDD6FE',
+          '--divider-color': '#C4B5FD',
+          '--text-main': '#3B1E66',
+          '--text-sub': '#573B82',
+          '--text-muted': '#7459A1',
+          '--btn-grad': 'linear-gradient(180deg, #8B5CF6 0%, #7C3AED 100%)',
+          '--btn-shadow': '0 4px 12px rgba(124, 58, 237, 0.28)',
+          '--cd-grad': 'linear-gradient(135deg, #DDD6FE 0%, #FBCFE8 100%)',
+          '--cd-hole-border': '#C4B5FD',
+          '--cd-badge-grad': 'linear-gradient(135deg, #EDE9FE 0%, #FCE7F3 100%)',
+          '--note-1': '#A78BFA',
+          '--note-2': '#C084FC',
+          '--note-3': '#F472B6',
+          '--detail-bg': '#FAF7FF',
+          '--detail-icon': '#8B5CF6',
+          '--scroll-track': '#F5F3FF',
+          '--scroll-thumb': '#C4B5FD',
+          '--modal-header-grad': 'linear-gradient(90deg, #A78BFA 0%, #7C3AED 100%)'
+        }
+      },
+      sky: {
+        id: 'sky',
+        name: 'ฟ้าพาสเทล',
+        swatch: '#0EA5E9',
+        vars: {
+          '--bg-grad': 'radial-gradient(circle at 50% 0%, #F5FBFF 0%, #E6F4FF 55%, #DCEEFF 100%)',
+          '--canvas-grad': 'linear-gradient(180deg, #F4FAFF 0%, #FAFDFF 45%, #E7F4FF 100%)',
+          '--canvas-shadow': '0 20px 60px -15px rgba(2, 132, 199, 0.20)',
+          '--card-shadow': '0 8px 24px -4px rgba(2, 132, 199, 0.10), 0 2px 6px -1px rgba(2, 132, 199, 0.05)',
+          '--amount-bg': 'linear-gradient(135deg, #E0F2FE 0%, #E0E7FF 55%, #F0F9FF 100%)',
+          '--amount-border': 'rgba(186, 230, 253, 0.9)',
+          '--amount-shadow': '0 10px 24px -10px rgba(2, 132, 199, 0.20)',
+          '--amount-label': '#075985',
+          '--amount-text': '#0369A1',
+          '--amount-currency': '#0284C7',
+          '--primary': '#0284C7',
+          '--primary-hover': '#0369A1',
+          '--primary-soft': '#E0F2FE',
+          '--primary-pale': '#F0F9FF',
+          '--border-soft': '#BAE6FD',
+          '--divider-color': '#7DD3FC',
+          '--text-main': '#16425B',
+          '--text-sub': '#2D5A73',
+          '--text-muted': '#4C7A94',
+          '--btn-grad': 'linear-gradient(180deg, #0EA5E9 0%, #0284C7 100%)',
+          '--btn-shadow': '0 4px 12px rgba(2, 132, 199, 0.28)',
+          '--cd-grad': 'linear-gradient(135deg, #BAE6FD 0%, #C7D2FE 100%)',
+          '--cd-hole-border': '#7DD3FC',
+          '--cd-badge-grad': 'linear-gradient(135deg, #E0F2FE 0%, #E0E7FF 100%)',
+          '--note-1': '#38BDF8',
+          '--note-2': '#818CF8',
+          '--note-3': '#0EA5E9',
+          '--detail-bg': '#F5FBFF',
+          '--detail-icon': '#0EA5E9',
+          '--scroll-track': '#F0F9FF',
+          '--scroll-thumb': '#7DD3FC',
+          '--modal-header-grad': 'linear-gradient(90deg, #38BDF8 0%, #0284C7 100%)'
+        }
+      },
+      mint: {
+        id: 'mint',
+        name: 'เขียวมิ้นต์',
+        swatch: '#14B8A6',
+        vars: {
+          '--bg-grad': 'radial-gradient(circle at 50% 0%, #F4FFFD 0%, #E4FAF6 55%, #D7F5EF 100%)',
+          '--canvas-grad': 'linear-gradient(180deg, #F3FDFB 0%, #FAFFFE 45%, #E6F8F4 100%)',
+          '--canvas-shadow': '0 20px 60px -15px rgba(13, 148, 136, 0.20)',
+          '--card-shadow': '0 8px 24px -4px rgba(13, 148, 136, 0.10), 0 2px 6px -1px rgba(13, 148, 136, 0.05)',
+          '--amount-bg': 'linear-gradient(135deg, #CCFBF1 0%, #E0F2FE 55%, #D1FAE5 100%)',
+          '--amount-border': 'rgba(153, 246, 228, 0.9)',
+          '--amount-shadow': '0 10px 24px -10px rgba(13, 148, 136, 0.20)',
+          '--amount-label': '#115E59',
+          '--amount-text': '#0F766E',
+          '--amount-currency': '#0D9488',
+          '--primary': '#0D9488',
+          '--primary-hover': '#0F766E',
+          '--primary-soft': '#CCFBF1',
+          '--primary-pale': '#F0FDFA',
+          '--border-soft': '#99F6E4',
+          '--divider-color': '#5EEAD4',
+          '--text-main': '#134E4A',
+          '--text-sub': '#29635E',
+          '--text-muted': '#47807B',
+          '--btn-grad': 'linear-gradient(180deg, #14B8A6 0%, #0D9488 100%)',
+          '--btn-shadow': '0 4px 12px rgba(13, 148, 136, 0.28)',
+          '--cd-grad': 'linear-gradient(135deg, #99F6E4 0%, #BAE6FD 100%)',
+          '--cd-hole-border': '#5EEAD4',
+          '--cd-badge-grad': 'linear-gradient(135deg, #CCFBF1 0%, #E0F2FE 100%)',
+          '--note-1': '#2DD4BF',
+          '--note-2': '#34D399',
+          '--note-3': '#38BDF8',
+          '--detail-bg': '#F4FFFD',
+          '--detail-icon': '#14B8A6',
+          '--scroll-track': '#F0FDFA',
+          '--scroll-thumb': '#5EEAD4',
+          '--modal-header-grad': 'linear-gradient(90deg, #2DD4BF 0%, #0D9488 100%)'
+        }
+      },
+      milktea: {
+        id: 'milktea',
+        name: 'ครีมมินิมอล',
+        swatch: '#B4693E',
+        vars: {
+          '--bg-grad': 'radial-gradient(circle at 50% 0%, #FFFDF9 0%, #FAF1E6 55%, #F5E8D8 100%)',
+          '--canvas-grad': 'linear-gradient(180deg, #FFFBF6 0%, #FFFDFA 45%, #F8EFE3 100%)',
+          '--canvas-shadow': '0 20px 60px -15px rgba(154, 91, 54, 0.18)',
+          '--card-shadow': '0 8px 24px -4px rgba(154, 91, 54, 0.09), 0 2px 6px -1px rgba(154, 91, 54, 0.05)',
+          '--amount-bg': 'linear-gradient(135deg, #FAEBDD 0%, #FDEEE8 55%, #F7E4CE 100%)',
+          '--amount-border': 'rgba(235, 207, 178, 0.9)',
+          '--amount-shadow': '0 10px 24px -10px rgba(154, 91, 54, 0.18)',
+          '--amount-label': '#7C4524',
+          '--amount-text': '#8C4E2A',
+          '--amount-currency': '#A65E34',
+          '--primary': '#9A5B36',
+          '--primary-hover': '#834B2B',
+          '--primary-soft': '#F5E4D3',
+          '--primary-pale': '#FAF3EC',
+          '--border-soft': '#EAD2BA',
+          '--divider-color': '#DDB892',
+          '--text-main': '#4A2C1A',
+          '--text-sub': '#66432F',
+          '--text-muted': '#87634D',
+          '--btn-grad': 'linear-gradient(180deg, #B4693E 0%, #9A5B36 100%)',
+          '--btn-shadow': '0 4px 12px rgba(154, 91, 54, 0.26)',
+          '--cd-grad': 'linear-gradient(135deg, #EAD2BA 0%, #F5D5C6 100%)',
+          '--cd-hole-border': '#DDB892',
+          '--cd-badge-grad': 'linear-gradient(135deg, #F5E4D3 0%, #FBE6DC 100%)',
+          '--note-1': '#C8855A',
+          '--note-2': '#D99B72',
+          '--note-3': '#B4693E',
+          '--detail-bg': '#FFFBF7',
+          '--detail-icon': '#B4693E',
+          '--scroll-track': '#FAF3EC',
+          '--scroll-thumb': '#DDB892',
+          '--modal-header-grad': 'linear-gradient(90deg, #C8855A 0%, #9A5B36 100%)'
+        }
+      }
+    };
+
+    /* ข้อมูลตั้งต้นของร้าน Luvcheer Store */
+    const DEFAULT_STORE_CONFIG = {
+      shopName: 'Luvcheer Store',
+      shopTagline: 'ยินดีต้อนรับค่ะ • โอนง่าย สะดวก ปลอดภัย',
+      accountHolder: 'ชื่อบัญชี • พรทิพย์ อินสว่าง',
+      amount: 150.00,
+      detailsText: 'โอนแล้วส่งสลิปให้ร้านทางแชท',
+      lineUrl: 'https://lin.ee/zznwkeu',
+      facebookUrl: 'https://www.facebook.com/share/1CoZuZqa9E/?mibextid=wwXIfr',
+      instagramUrl: 'https://www.instagram.com/luvcheer.store?hvrq=MTl4bGozNGR2aXljZw%3D%3D&utm_source=qr',
+      themePreset: 'pink', // โทนสีหลัก: ชมพู
+      customThemeColor: '#C8255C',
+      customAccentColor: '#C084FC',
+      customLogoUrl: '',     // URL รูปโลโก้ (จาก Supabase Storage หรือ URL ภายนอก)
+      customMascotUrl: '',   // URL รูปมาสคอต (ว่างไว้จะใช้รูปเดียวกับโลโก้ร้านอัตโนมัติ)
+      customAudioUrl: '',    // URL ไฟล์เพลง (จาก Supabase Storage หรือลิงก์ตรง .mp3)
+      customAudioName: '',   // ชื่อไฟล์เพลงที่อัปโหลด
+      channels: [
+        {
+          id: 'ch-kbank',
+          type: 'kbank',
+          name: 'ธนาคารกสิกรไทย',
+          number: '2418441669',
+          enabled: true
+        },
+        {
+          id: 'ch-truemoney',
+          type: 'truemoney',
+          name: 'ทรูมันนี่ วอลเล็ท',
+          number: '0822625716',
+          enabled: true
+        }
+      ]
+    };
+
+    /* สถานะการทำงานปัจจุบัน */
+    let isVinylSpinning = false;
+    let userPausedMusic = false;
+    let musicStarted = false;
+    let toneLoop = null;
+    let tonePadLoop = null;
+    let toneSynth = null;
+    let tonePadSynth = null;
+    let currentAdminUser = null;
+    let isDbConnected = false;
+    let dbErrorMessage = '';
+    let urlAmountOverride = readAmountFromUrl();
+    let appConfig = loadCachedConfig();
+
+    /* รายชื่อธนาคารในประเทศไทยครบทุกธนาคาร + อีวอลเล็ท สำหรับหลังบ้าน */
+    const THAI_BANKS_LIST = [
+      { code: 'kbank',     label: 'ธนาคารกสิกรไทย (KBANK)',             short: 'KBANK', bg: '#138F2D' },
+      { code: 'scb',       label: 'ธนาคารไทยพาณิชย์ (SCB)',             short: 'SCB',   bg: '#4E2A84' },
+      { code: 'bbl',       label: 'ธนาคารกรุงเทพ (BBL)',                short: 'BBL',   bg: '#1E4598' },
+      { code: 'ktb',       label: 'ธนาคารกรุงไทย (KTB)',                short: 'KTB',   bg: '#1BA5E0' },
+      { code: 'bay',       label: 'ธนาคารกรุงศรีอยุธยา (BAY)',           short: 'BAY',   bg: '#FEC43B', darkText: true },
+      { code: 'ttb',       label: 'ธนาคารทหารไทยธนชาต (ttb)',           short: 'ttb',   bg: '#0050F0' },
+      { code: 'gsb',       label: 'ธนาคารออมสิน (GSB)',                 short: 'GSB',   bg: '#EB198D' },
+      { code: 'baac',      label: 'ธนาคารเพื่อการเกษตรฯ (ธ.ก.ส.)',      short: 'BAAC',  bg: '#4B9B1D' },
+      { code: 'ghb',       label: 'ธนาคารอาคารสงเคราะห์ (ธอส.)',        short: 'GHB',   bg: '#F58220' },
+      { code: 'uob',       label: 'ธนาคารยูโอบี (UOB)',                 short: 'UOB',   bg: '#0B3979' },
+      { code: 'cimb',      label: 'ธนาคารซีไอเอ็มบี ไทย (CIMB)',        short: 'CIMB',  bg: '#7E0000' },
+      { code: 'lhbank',    label: 'ธนาคารแลนด์ แอนด์ เฮ้าส์ (LH Bank)', short: 'LH',    bg: '#6D6E71' },
+      { code: 'kkp',       label: 'ธนาคารเกียรตินาคินภัทร (KKP)',       short: 'KKP',   bg: '#594F8D' },
+      { code: 'tisco',     label: 'ธนาคารทิสโก้ (TISCO)',               short: 'TISCO', bg: '#12549F' },
+      { code: 'icbc',      label: 'ธนาคารไอซีบีซี (ICBC)',              short: 'ICBC',  bg: '#C50F1F' },
+      { code: 'ibank',     label: 'ธนาคารอิสลามแห่งประเทศไทย (ibank)',  short: 'iBank', bg: '#136B36' },
+      { code: 'truemoney', label: 'ทรูมันนี่ วอลเล็ท (TrueMoney)',      short: 'TMN',   bg: '#F37021' },
+      { code: 'promptpay', label: 'พร้อมเพย์ (PromptPay)',              short: 'PP',    bg: '#113F83' },
+      { code: 'bank',      label: 'ธนาคาร / ช่องทางอื่นๆ',               short: 'BANK',  bg: '#C8255C' }
+    ];
+
+    /* ============================================================================
+       1.1 เลเยอร์จัดการฐานข้อมูลจริง (Supabase Database + Storage + Auth)
+       ============================================================================ */
+    function readAmountFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('amount')) {
+          const parsed = parseFloat(params.get('amount'));
+          if (!isNaN(parsed) && parsed >= 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('อ่าน URL params ไม่สำเร็จ', e);
+      }
+      return null;
+    }
+
+    function loadCachedConfig() {
+      let cfg = JSON.parse(JSON.stringify(DEFAULT_STORE_CONFIG));
+      try {
+        const saved = localStorage.getItem(CACHE_KEY_CONFIG);
+        if (saved) {
+          cfg = { ...cfg, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('ไม่สามารถอ่านแคช localStorage ได้ ใช้ค่าเริ่มต้นแทน', e);
+      }
+      return cfg;
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(CACHE_KEY_CONFIG, JSON.stringify(appConfig));
+      } catch (e) {
+        console.warn('ไม่สามารถบันทึกแคชชั่วคราวได้', e);
+      }
+    }
+
+    function mapDbRowToConfig(row) {
+      if (!row) return JSON.parse(JSON.stringify(DEFAULT_STORE_CONFIG));
+      const parsedChannels = Array.isArray(row.channels) && row.channels.length > 0
+        ? row.channels
+        : JSON.parse(JSON.stringify(DEFAULT_STORE_CONFIG.channels));
+
+      return {
+        shopName: row.shop_name || DEFAULT_STORE_CONFIG.shopName,
+        shopTagline: row.shop_tagline || DEFAULT_STORE_CONFIG.shopTagline,
+        accountHolder: row.account_holder || DEFAULT_STORE_CONFIG.accountHolder,
+        amount: row.amount !== null && row.amount !== undefined ? Number(row.amount) : DEFAULT_STORE_CONFIG.amount,
+        detailsText: row.details_text || DEFAULT_STORE_CONFIG.detailsText,
+        lineUrl: row.line_url ?? '',
+        facebookUrl: row.facebook_url ?? '',
+        instagramUrl: row.instagram_url ?? '',
+        themePreset: row.theme_preset || 'pink',
+        customThemeColor: row.custom_theme_color || '#C8255C',
+        customAccentColor: row.custom_accent_color || '#C084FC',
+        customLogoUrl: row.custom_logo_url || '',
+        customMascotUrl: row.custom_mascot_url || '',
+        customAudioUrl: row.custom_audio_url || '',
+        customAudioName: row.custom_audio_name || '',
+        channels: parsedChannels
+      };
+    }
+
+    function mapConfigToDbRow(cfg) {
+      return {
+        id: SETTINGS_ROW_ID,
+        shop_name: cfg.shopName || 'Luvcheer Store',
+        shop_tagline: cfg.shopTagline || 'ยินดีต้อนรับค่ะ • โอนง่าย สะดวก ปลอดภัย',
+        account_holder: cfg.accountHolder || 'ชื่อบัญชี • พรทิพย์ อินสว่าง',
+        amount: Number(cfg.amount) || 0,
+        details_text: cfg.detailsText || 'โอนแล้วส่งสลิปให้ร้านทางแชท',
+        line_url: cfg.lineUrl || '',
+        facebook_url: cfg.facebookUrl || '',
+        instagram_url: cfg.instagramUrl || '',
+        theme_preset: cfg.themePreset || 'pink',
+        custom_theme_color: cfg.customThemeColor || '#C8255C',
+        custom_accent_color: cfg.customAccentColor || '#C084FC',
+        custom_logo_url: cfg.customLogoUrl || '',
+        custom_mascot_url: cfg.customMascotUrl || '',
+        custom_audio_url: cfg.customAudioUrl || '',
+        custom_audio_name: cfg.customAudioName || '',
+        channels: Array.isArray(cfg.channels) ? cfg.channels : DEFAULT_STORE_CONFIG.channels,
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    function updateDbStatusBanner() {
+      const banner = document.getElementById('dbStatusBanner');
+      const iconWrap = document.getElementById('dbStatusIconWrap');
+      const titleEl = document.getElementById('dbStatusTitle');
+      const descEl = document.getElementById('dbStatusDesc');
+      const emailBadge = document.getElementById('adminUserEmailBadge');
+      const originBadge = document.getElementById('dataOriginBadge');
+
+      if (emailBadge && currentAdminUser) {
+        emailBadge.textContent = currentAdminUser.email || 'Admin';
+      }
+
+      if (!banner || !titleEl || !descEl) return;
+
+      if (isDbConnected) {
+        banner.className = 'mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm';
+        if (iconWrap) iconWrap.className = 'p-2 rounded-xl bg-emerald-100 text-emerald-700 shrink-0';
+        titleEl.className = 'font-title text-base font-medium text-emerald-900';
+        titleEl.textContent = 'ระบบหลังบ้าน Luvcheer Store — เชื่อมต่อฐานข้อมูล Supabase แล้ว';
+        descEl.className = 'text-xs sm:text-sm text-emerald-800/90 mt-0.5';
+        descEl.textContent = 'การแก้ไขข้อมูลร้าน โทนสี รูปภาพ และไฟล์เพลงจะถูกบันทึกลงฐานข้อมูลจริงและแสดงผลเหมือนกันบนทุกอุปกรณ์';
+        if (originBadge) {
+          originBadge.textContent = 'ซิงก์กับฐานข้อมูลจริง';
+          originBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800';
+        }
+      } else {
+        banner.className = 'mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm';
+        if (iconWrap) iconWrap.className = 'p-2 rounded-xl bg-amber-100 text-amber-700 shrink-0';
+        titleEl.className = 'font-title text-base font-medium text-amber-900';
+        titleEl.textContent = 'กำลังรอการตั้งค่าตารางใน Supabase';
+        descEl.className = 'text-xs sm:text-sm text-amber-800/90 mt-0.5';
+        descEl.textContent = dbErrorMessage
+          ? `ไม่สามารถเชื่อมต่อตาราง shop_settings ได้ (${dbErrorMessage}) — กรุณารันไฟล์ supabase-setup.sql ใน SQL Editor ของ Supabase ก่อน`
+          : 'กรุณารันไฟล์ supabase-setup.sql ใน Supabase SQL Editor เพื่อให้บันทึกข้อมูลจริงได้';
+        if (originBadge) {
+          originBadge.textContent = 'รอตั้งค่า SQL';
+          originBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800';
+        }
+      }
+    }
+
+    /* ดึงข้อมูลร้านล่าสุดจาก Supabase (ทุกคนอ่านได้) */
+    async function fetchConfigFromSupabase() {
+      if (!supabaseClient) {
+        isDbConnected = false;
+        dbErrorMessage = 'ไม่พบไลบรารี Supabase JS';
+        updateDbStatusBanner();
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('shop_settings')
+          .select('*')
+          .eq('id', SETTINGS_ROW_ID)
+          .maybeSingle();
+
+        if (error) {
+          isDbConnected = false;
+          dbErrorMessage = error.message;
+          console.warn('ดึงข้อมูลจาก Supabase ไม่สำเร็จ:', error);
+        } else {
+          isDbConnected = true;
+          dbErrorMessage = '';
+          if (data) {
+            appConfig = mapDbRowToConfig(data);
+            saveLocalCache();
+          }
+        }
+      } catch (err) {
+        isDbConnected = false;
+        dbErrorMessage = err.message || 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ';
+        console.warn('เกิดข้อผิดพลาดระหว่างโหลดข้อมูล Supabase:', err);
+      }
+
+      applyTheme(appConfig.themePreset, appConfig.customThemeColor, appConfig.customAccentColor);
+      renderCustomerView();
+      if (isAuthorizedAdmin()) {
+        renderAdminSettings();
+      }
+      updateDbStatusBanner();
+    }
+
+    /* บันทึกข้อมูลร้านลง Supabase (เฉพาะ UID แอดมินที่ยืนยันตัวตนแล้ว) */
+    async function saveConfigToSupabase(successToastText) {
+      if (!supabaseClient) {
+        showToast('ไม่พบการเชื่อมต่อ Supabase', 'error');
+        return false;
+      }
+      if (!isAuthorizedAdmin()) {
+        showToast('กรุณาเข้าสู่ระบบด้วยบัญชีแอดมินก่อนบันทึก', 'error');
+        return false;
+      }
+
+      try {
+        const payload = mapConfigToDbRow(appConfig);
+        const { error } = await supabaseClient
+          .from('shop_settings')
+          .upsert(payload, { onConflict: 'id' });
+
+        if (error) {
+          isDbConnected = false;
+          dbErrorMessage = error.message;
+          updateDbStatusBanner();
+          showToast('บันทึกลงฐานข้อมูลไม่สำเร็จ: ' + error.message, 'error');
+          return false;
+        }
+
+        isDbConnected = true;
+        dbErrorMessage = '';
+        saveLocalCache();
+        updateDbStatusBanner();
+        if (successToastText) {
+          showToast(successToastText, 'success');
+        }
+        return true;
+      } catch (err) {
+        showToast('เกิดข้อผิดพลาดขณะบันทึก: ' + (err.message || 'โปรดลองอีกครั้ง'), 'error');
+        return false;
+      }
+    }
+
+    /* อัปโหลดไฟล์รูปภาพหรือไฟล์เพลงขึ้น Supabase Storage Bucket */
+    async function uploadFileToSupabaseStorage(file, folderName) {
+      if (!supabaseClient || !isAuthorizedAdmin()) {
+        throw new Error('กรุณาเข้าสู่ระบบแอดมินก่อนอัปโหลดไฟล์');
+      }
+
+      const rawExt = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const fileExt = rawExt || 'bin';
+      const filePath = `${folderName}/${folderName}-${Date.now()}.${fileExt}`;
+
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: true,
+          contentType: file.type || undefined
+        });
+
+      if (uploadError) {
+        throw new Error(uploadError.message);
+      }
+
+      const { data: urlData } = supabaseClient
+        .storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+      if (!urlData || !urlData.publicUrl) {
+        throw new Error('ไม่สามารถสร้างลิงก์สาธารณะของไฟล์ได้');
+      }
+      return urlData.publicUrl;
+    }
+
+    /* ระบบยืนยันตัวตนแอดมิน (ตรวจสอบ UID ให้ตรงกับ ADMIN_UID) */
+    function isAuthorizedAdmin() {
+      return Boolean(currentAdminUser && currentAdminUser.id === ADMIN_UID);
+    }
+
+    function updateAdminAuthView() {
+      const authGate = document.getElementById('adminAuthGate');
+      const loginForm = document.getElementById('adminLoginForm');
+      const unauthBox = document.getElementById('adminUnauthorizedBox');
+      const unauthUidText = document.getElementById('unauthorizedUidText');
+      const dashboard = document.getElementById('adminDashboardContent');
+      const loginLogo = document.getElementById('adminLoginLogoImg');
+
+      if (loginLogo) loginLogo.src = getActiveLogoUrl();
+
+      if (!authGate || !dashboard) return;
+
+      if (isAuthorizedAdmin()) {
+        authGate.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        renderAdminSettings();
+        updateDbStatusBanner();
+      } else {
+        authGate.classList.remove('hidden');
+        dashboard.classList.add('hidden');
+        if (currentAdminUser) {
+          if (loginForm) loginForm.classList.add('hidden');
+          if (unauthBox) unauthBox.classList.remove('hidden');
+          if (unauthUidText) unauthUidText.textContent = `UID ปัจจุบัน: ${currentAdminUser.id}`;
+        } else {
+          if (loginForm) loginForm.classList.remove('hidden');
+          if (unauthBox) unauthBox.classList.add('hidden');
+        }
+      }
+    }
+
+    async function checkAdminSession() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (!error && data && data.session && data.session.user) {
+          currentAdminUser = data.session.user;
+        } else {
+          currentAdminUser = null;
+        }
+      } catch (err) {
+        currentAdminUser = null;
+      }
+      updateAdminAuthView();
+    }
+
+    function initSupabaseAuthListener() {
+      if (!supabaseClient) return;
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        currentAdminUser = session && session.user ? session.user : null;
+        updateAdminAuthView();
+      });
+    }
+
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      if (!supabaseClient) {
+        showToast('ไม่พบการเชื่อมต่อ Supabase', 'error');
+        return;
+      }
+
+      const email = document.getElementById('adminLoginEmail').value.trim();
+      const password = document.getElementById('adminLoginPassword').value;
+      const errBox = document.getElementById('adminLoginError');
+      const submitBtn = document.getElementById('adminLoginSubmitBtn');
+
+      if (errBox) {
+        errBox.classList.add('hidden');
+        errBox.textContent = '';
+      }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'กำลังตรวจสอบสิทธิ์...';
+      }
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          throw error;
+        }
+        currentAdminUser = data.user || null;
+        if (isAuthorizedAdmin()) {
+          document.getElementById('adminLoginForm').reset();
+          await fetchConfigFromSupabase();
+          updateAdminAuthView();
+          showToast('เข้าสู่ระบบหลังบ้านเรียบร้อยแล้ว', 'success');
+        } else {
+          updateAdminAuthView();
+          showToast('บัญชีนี้ไม่ใช่ผู้ดูแลระบบที่ได้รับอนุญาต', 'error');
+        }
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = 'เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง (' + (err.message || 'Auth error') + ')';
+          errBox.classList.remove('hidden');
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'เข้าสู่ระบบหลังบ้าน';
+        }
+      }
+    }
+
+    async function handleAdminLogout(returnToCustomer = true) {
+      if (supabaseClient) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (err) {
+          console.warn('Sign out warning:', err);
+        }
+      }
+      currentAdminUser = null;
+      updateAdminAuthView();
+      showToast('ออกจากระบบหลังบ้านแล้ว', 'info');
+      if (returnToCustomer) {
+        switchView('customer');
+      }
+    }
+
+    function getActiveLogoUrl() {
+      return (appConfig.customLogoUrl || '').trim() || DEFAULT_LOGO_URL;
+    }
+
+    function getActiveMascotUrl() {
+      return (appConfig.customMascotUrl || '').trim() || getActiveLogoUrl();
+    }
+
+    function getActiveCustomAudioSrc() {
+      return (appConfig.customAudioUrl || '').trim();
+    }
+
+    /* ============================================================================
+       2. ระบบเปลี่ยนโทนสีร้านค้า (รองรับทั้งโทนพาสเทลสำเร็จรูปและตั้งกำหนดสีหลัก-สีรองเอง)
+       ============================================================================ */
+    function hexToHsl(hex) {
+      let clean = String(hex || '#C8255C').replace('#', '').trim();
+      if (clean.length === 3) {
+        clean = clean.split('').map(c => c + c).join('');
+      }
+      if (!/^[0-9A-Fa-f]{6}$/.test(clean)) {
+        clean = 'C8255C';
+      }
+      const r = parseInt(clean.substring(0, 2), 16) / 255;
+      const g = parseInt(clean.substring(2, 4), 16) / 255;
+      const b = parseInt(clean.substring(4, 6), 16) / 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      let h = 0;
+      let s = 0;
+      const l = (max + min) / 2;
+
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = ((g - b) / d) + (g < b ? 6 : 0); break;
+          case g: h = ((b - r) / d) + 2; break;
+          case b: h = ((r - g) / d) + 4; break;
+        }
+        h /= 6;
+      }
+      return {
+        h: Math.round(h * 360),
+        s: Math.round(s * 100),
+        l: Math.round(l * 100)
+      };
+    }
+
+    function buildCustomThemeVars(hexColor, accentHex) {
+      const { h, s } = hexToHsl(hexColor);
+      const sat = Math.max(25, Math.min(s, 78));
+      const accentHsl = accentHex ? hexToHsl(accentHex) : { h: (h + 24) % 360, s: sat };
+      const h2 = accentHsl.h;
+      const sat2 = Math.max(25, Math.min(accentHsl.s, 78));
+
+      return {
+        '--bg-grad': `radial-gradient(circle at 50% 0%, hsl(${h}, ${sat}%, 98%) 0%, hsl(${h}, ${sat}%, 94%) 55%, hsl(${h2}, ${sat2}%, 92%) 100%)`,
+        '--canvas-grad': `linear-gradient(180deg, hsl(${h}, ${sat}%, 97%) 0%, hsl(${h}, ${sat}%, 99%) 45%, hsl(${h}, ${sat}%, 94%) 100%)`,
+        '--canvas-shadow': `0 20px 60px -15px hsla(${h}, ${sat}%, 42%, 0.22)`,
+        '--card-shadow': `0 8px 24px -4px hsla(${h}, ${sat}%, 42%, 0.10), 0 2px 6px -1px hsla(${h}, ${sat}%, 42%, 0.05)`,
+        '--amount-bg': `linear-gradient(135deg, hsl(${h}, ${sat}%, 94%) 0%, hsl(${h2}, ${sat2}%, 93%) 100%)`,
+        '--amount-border': `hsla(${h2}, ${sat2}%, 82%, 0.85)`,
+        '--amount-shadow': `0 10px 24px -10px hsla(${h}, ${sat}%, 42%, 0.22)`,
+        '--amount-label': `hsl(${h}, ${Math.min(sat, 60)}%, 36%)`,
+        '--amount-text': `hsl(${h}, ${sat}%, 38%)`,
+        '--amount-currency': `hsl(${h}, ${sat}%, 44%)`,
+        '--primary': `hsl(${h}, ${sat}%, 44%)`,
+        '--primary-hover': `hsl(${h}, ${sat}%, 38%)`,
+        '--primary-soft': `hsl(${h}, ${sat}%, 93%)`,
+        '--primary-pale': `hsl(${h}, ${sat}%, 97%)`,
+        '--border-soft': `hsl(${h}, ${sat}%, 87%)`,
+        '--divider-color': `hsl(${h}, ${sat}%, 80%)`,
+        '--text-main': `hsl(${h}, ${Math.min(sat, 42)}%, 24%)`,
+        '--text-sub': `hsl(${h}, ${Math.min(sat, 35)}%, 34%)`,
+        '--text-muted': `hsl(${h}, ${Math.min(sat, 30)}%, 46%)`,
+        '--btn-grad': `linear-gradient(180deg, hsl(${h}, ${sat}%, 50%) 0%, hsl(${h}, ${sat}%, 41%) 100%)`,
+        '--btn-shadow': `0 4px 12px hsla(${h}, ${sat}%, 42%, 0.28)`,
+        '--cd-grad': `linear-gradient(135deg, hsl(${h}, ${sat}%, 87%) 0%, hsl(${h2}, ${sat2}%, 87%) 100%)`,
+        '--cd-hole-border': `hsl(${h2}, ${sat2}%, 80%)`,
+        '--cd-badge-grad': `linear-gradient(135deg, hsl(${h}, ${sat}%, 93%) 0%, hsl(${h2}, ${sat2}%, 92%) 100%)`,
+        '--note-1': `hsl(${h}, ${sat}%, 65%)`,
+        '--note-2': `hsl(${h2}, ${sat2}%, 65%)`,
+        '--note-3': `hsl(${h}, ${sat}%, 58%)`,
+        '--detail-bg': `hsl(${h}, ${sat}%, 98%)`,
+        '--detail-icon': `hsl(${h}, ${sat}%, 52%)`,
+        '--scroll-track': `hsl(${h}, ${sat}%, 96%)`,
+        '--scroll-thumb': `hsl(${h}, ${sat}%, 78%)`,
+        '--modal-header-grad': `linear-gradient(90deg, hsl(${h2}, ${sat2}%, 62%) 0%, hsl(${h}, ${sat}%, 46%) 100%)`
+      };
+    }
+
+    function applyTheme(presetId, customHex, customAccentHex) {
+      const root = document.documentElement;
+      const resolvedPreset = presetId || 'pink';
+      const vars = resolvedPreset === 'custom'
+        ? buildCustomThemeVars(customHex || '#C8255C', customAccentHex || '#C084FC')
+        : (THEME_PRESETS[resolvedPreset] ? THEME_PRESETS[resolvedPreset].vars : THEME_PRESETS.pink.vars);
+
+      Object.entries(vars).forEach(([key, val]) => {
+        root.style.setProperty(key, val);
+      });
+
+      const activeLabel = document.getElementById('activeThemeLabel');
+      if (activeLabel) {
+        if (resolvedPreset === 'custom') {
+          activeLabel.textContent = `กำหนดเอง (${(customHex || '#C8255C').toUpperCase()})`;
+        } else {
+          activeLabel.textContent = THEME_PRESETS[resolvedPreset]?.name || 'ชมพูพาสเทล';
+        }
+      }
+    }
+
+    function renderThemePresets() {
+      const grid = document.getElementById('themePresetsGrid');
+      if (!grid) return;
+
+      grid.innerHTML = Object.values(THEME_PRESETS).map(preset => {
+        const isActive = appConfig.themePreset === preset.id;
+        return `
+          <button
+            type="button"
+            onclick="selectThemePreset('${preset.id}')"
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border text-left transition-all ${
+              isActive
+                ? 'theme-bg-pale border-2 shadow-sm scale-[1.01]'
+                : 'bg-white border-gray-200 hover:bg-gray-50'
+            }"
+            style="${isActive ? 'border-color: var(--primary);' : ''}"
+          >
+            <span class="w-5 h-5 rounded-full shrink-0 border-2 border-white shadow-sm" style="background:${preset.swatch};"></span>
+            <span class="text-xs font-medium theme-text-main truncate">${escapeHtml(preset.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const primaryColorInput = document.getElementById('inputCustomThemeColor');
+      const primaryHexInput = document.getElementById('inputCustomPrimaryHex');
+      const accentColorInput = document.getElementById('inputCustomAccentColor');
+      const accentHexInput = document.getElementById('inputCustomAccentHex');
+
+      const currentPrimary = (appConfig.customThemeColor || '#C8255C').toUpperCase();
+      const currentAccent = (appConfig.customAccentColor || '#C084FC').toUpperCase();
+
+      if (primaryColorInput) primaryColorInput.value = currentPrimary;
+      if (primaryHexInput && document.activeElement !== primaryHexInput) primaryHexInput.value = currentPrimary;
+      if (accentColorInput) accentColorInput.value = currentAccent;
+      if (accentHexInput && document.activeElement !== accentHexInput) accentHexInput.value = currentAccent;
+    }
+
+    function selectThemePreset(presetId) {
+      appConfig.themePreset = presetId;
+      applyTheme(appConfig.themePreset, appConfig.customThemeColor, appConfig.customAccentColor);
+      renderThemePresets();
+      saveLocalCache();
+      showToast(`เลือกโทนสี "${THEME_PRESETS[presetId]?.name || 'ชมพูพาสเทล'}" แล้ว (กดบันทึกเพื่ออัปเดตหน้าร้าน)`, 'info');
+    }
+
+    function handleCustomColorPicker(role, hexValue) {
+      appConfig.themePreset = 'custom';
+      if (role === 'accent') {
+        appConfig.customAccentColor = hexValue;
+      } else {
+        appConfig.customThemeColor = hexValue;
+      }
+      applyTheme('custom', appConfig.customThemeColor, appConfig.customAccentColor);
+      renderThemePresets();
+      saveLocalCache();
+    }
+
+    function handleCustomHexInput(role, rawValue) {
+      let val = String(rawValue || '').trim();
+      if (val && !val.startsWith('#')) val = '#' + val;
+      if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+        handleCustomColorPicker(role, val.toUpperCase());
+      }
+    }
+
+    /* ============================================================================
+       3. ฟังก์ชันช่วยฟอร์แมตตัวเลขและไอคอนน่ารักของแต่ละธนาคาร/ช่องทาง
+       ============================================================================ */
+    function formatMoney(num) {
+      const val = parseFloat(num);
+      if (isNaN(val)) return '0.00';
+      return val.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getChannelIconSvg(type) {
+      switch (type) {
+        case 'kbank':
+          // ไอคอนกสิกรไทยสไตล์พาสเทลน่ารัก (กรอบกลมมนเงาละมุน + ใบไม้สีเขียวมน + ดาววิ้ง)
+          return `
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#ECFDF5] to-[#DCFCE7] border-2 border-[#BBF7D0] shadow-sm flex items-center justify-center shrink-0 relative">
+              <svg viewBox="0 0 48 48" class="w-10 h-10">
+                <circle cx="24" cy="24.5" r="18.5" fill="#FFFFFF" stroke="#FB7185" stroke-width="2.6"/>
+                <circle cx="24" cy="24.5" r="15" fill="#F0FDF4"/>
+                <path d="M24 35.5V22.5" stroke="#16A34A" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M24 27.5C17.2 26.8 14.5 22 15.6 16.4C21.2 16.4 24 21 24 27.5Z" fill="#22C55E"/>
+                <path d="M24 27.5C30.8 26.8 33.5 22 32.4 16.4C26.8 16.4 24 21 24 27.5Z" fill="#16A34A"/>
+                <path d="M24 12.2C23.1 10.7 20.8 11.4 21.6 13.3L24 15.4L26.4 13.3C27.2 11.4 24.9 10.7 24 12.2Z" fill="#FB7185"/>
+                <circle cx="14.5" cy="14" r="1.4" fill="#FDE047"/>
+              </svg>
+            </div>`;
+        case 'truemoney':
+          // ไอคอนทรูมันนี่สไตล์น่ารัก (กรอบกลมมนโทนส้มพีชละมุน + ตัว W มน + วิ้งน่ารัก)
+          return `
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFF7ED] to-[#FFEDD5] border-2 border-[#FED7AA] shadow-sm flex items-center justify-center shrink-0 relative">
+              <svg viewBox="0 0 48 48" class="w-10 h-10">
+                <rect x="6" y="7" width="36" height="34" rx="12" fill="#FFFFFF" stroke="#FDBA74" stroke-width="2.2"/>
+                <path d="M11 16.5L16.8 32C17.5 33.8 20 33.8 20.8 32L24.2 23.2L19.6 16.5H11Z" fill="#FB7185"/>
+                <path d="M20.2 16.5L25.4 32C26.1 33.8 28.6 33.8 29.4 32L33.6 20.5L28.8 16.5H20.2Z" fill="#FBBF24"/>
+                <path d="M27.2 32L33.2 16.5H39L32.4 32C31.6 33.8 28 33.8 27.2 32Z" fill="#FB923C"/>
+                <circle cx="35.5" cy="12" r="1.8" fill="#FDE047"/>
+              </svg>
+            </div>`;
+        case 'promptpay':
+          return `
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F0F9FF] to-[#E0F2FE] border-2 border-[#BAE6FD] shadow-sm flex items-center justify-center shrink-0 text-[#0284C7]">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" class="w-6 h-6">
+                <rect x="4" y="4" width="6" height="6" rx="1.8"/>
+                <rect x="14" y="4" width="6" height="6" rx="1.8"/>
+                <rect x="4" y="14" width="6" height="6" rx="1.8"/>
+                <path stroke-linecap="round" d="M14 15h2m3 0h1m-6 4h6"/>
+              </svg>
+            </div>`;
+        case 'bank':
+          return `
+            <div class="w-12 h-12 rounded-2xl theme-bg-soft border-2 theme-border-soft shadow-sm theme-text-primary flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 18h18M12 3L2 8h20L12 3z"/>
+              </svg>
+            </div>`;
+        default: {
+          const bankMeta = THAI_BANKS_LIST.find(b => b.code === type);
+          if (bankMeta) {
+            const textColor = bankMeta.darkText ? '#4A3100' : '#FFFFFF';
+            const fontSize = bankMeta.short.length >= 5 ? 'text-[10px]' : (bankMeta.short.length === 4 ? 'text-[11px]' : 'text-xs');
+            return `
+              <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-title ${fontSize} font-semibold shadow-sm border-2 border-white ring-2 ring-pink-100/80 relative overflow-hidden" style="background:${bankMeta.bg}; color:${textColor};">
+                <span class="pointer-events-none absolute -top-2 -left-2 w-7 h-7 rounded-full bg-white/25"></span>
+                <span class="relative z-10">${escapeHtml(bankMeta.short)}</span>
+              </div>`;
+          }
+          return `
+            <div class="w-12 h-12 rounded-2xl theme-bg-soft border-2 theme-border-soft shadow-sm theme-text-primary flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 18h18M12 3L2 8h20L12 3z"/>
+              </svg>
+            </div>`;
+        }
+      }
+    }
+
+    /* ไอคอนน่ารักสำหรับช่องทางการติดต่อ (LINE / Facebook / Instagram) */
+    function getSocialIconSvg(network) {
+      if (network === 'line') {
+        return `
+          <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5 shrink-0">
+            <rect x="2" y="2" width="20" height="20" rx="7" fill="#22C55E"/>
+            <path d="M12 6.8C8.6 6.8 5.9 9 5.9 11.7C5.9 13.9 7.6 15.8 10 16.4L9.4 18.2C9.3 18.5 9.6 18.7 9.9 18.6L12.6 16.8C15.7 16.5 18.1 14.3 18.1 11.7C18.1 9 15.4 6.8 12 6.8Z" fill="#FFFFFF"/>
+            <circle cx="9.8" cy="11.7" r="0.95" fill="#22C55E"/>
+            <circle cx="12" cy="11.7" r="0.95" fill="#22C55E"/>
+            <circle cx="14.2" cy="11.7" r="0.95" fill="#22C55E"/>
+          </svg>`;
+      }
+      if (network === 'facebook') {
+        return `
+          <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5 shrink-0">
+            <rect x="2" y="2" width="20" height="20" rx="7" fill="#3B82F6"/>
+            <path d="M13.5 18.5V12.8H15.5L15.8 10.5H13.5V9.1C13.5 8.4 13.7 7.9 14.7 7.9H15.9V5.9C15.6 5.8 14.8 5.8 14 5.8C12.1 5.8 10.9 6.9 10.9 8.9V10.5H9V12.8H10.9V18.5H13.5Z" fill="#FFFFFF"/>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 24 24" fill="none" class="w-5 h-5 shrink-0">
+          <defs>
+            <linearGradient id="igCuteGrad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FBBF24"/>
+              <stop offset="0.5" stop-color="#F472B6"/>
+              <stop offset="1" stop-color="#A855F7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="20" height="20" rx="7" fill="url(#igCuteGrad)"/>
+          <rect x="6.5" y="6.5" width="11" height="11" rx="3.5" stroke="#FFFFFF" stroke-width="1.8"/>
+          <circle cx="12" cy="12" r="2.6" stroke="#FFFFFF" stroke-width="1.8"/>
+          <circle cx="15.3" cy="8.7" r="0.9" fill="#FFFFFF"/>
+        </svg>`;
+    }
+
+    function getConfiguredContacts() {
+      const contacts = [];
+      if ((appConfig.lineUrl || '').trim()) {
+        contacts.push({
+          key: 'line',
+          label: 'LINE',
+          url: appConfig.lineUrl.trim(),
+          bgClass: 'bg-[#F0FDF4] hover:bg-[#DCFCE7] border-[#BBF7D0] text-[#15803D]'
+        });
+      }
+      if ((appConfig.facebookUrl || '').trim()) {
+        contacts.push({
+          key: 'facebook',
+          label: 'Facebook',
+          url: appConfig.facebookUrl.trim(),
+          bgClass: 'bg-[#EFF6FF] hover:bg-[#DBEAFE] border-[#BFDBFE] text-[#1D4ED8]'
+        });
+      }
+      if ((appConfig.instagramUrl || '').trim()) {
+        contacts.push({
+          key: 'instagram',
+          label: 'Instagram',
+          url: appConfig.instagramUrl.trim(),
+          bgClass: 'bg-[#FDF2F8] hover:bg-[#FCE7F3] border-[#FBCFE8] text-[#BE185D]'
+        });
+      }
+      return contacts;
+    }
+
+    /* ============================================================================
+       4. แสดงผลหน้าลูกค้า + แผ่นเสียงเล่นเพลงจริง (Tone.js)
+       ============================================================================ */
+    function updateVinylUiState() {
+      const disc = document.getElementById('vinylDiscEl');
+      const btn = document.getElementById('vinylPlayerBtn');
+      const icon = document.getElementById('vinylNoteIcon');
+      if (!disc || !btn) return;
+
+      if (isVinylSpinning) {
+        disc.classList.remove('paused');
+        btn.classList.remove('notes-paused');
+        if (icon) icon.classList.remove('opacity-45');
+      } else {
+        disc.classList.add('paused');
+        btn.classList.add('notes-paused');
+        if (icon) icon.classList.toggle('opacity-45', userPausedMusic);
+      }
+    }
+
+    /* สร้างเสียงดนตรีกล่องดนตรีสไตล์คาเฟ่น่ารักด้วย Tone.js */
+    function setupCuteMelody() {
+      if (toneLoop) return;
+      Tone.Transport.bpm.value = 108;
+
+      toneSynth = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'triangle' },
+        envelope: { attack: 0.02, decay: 0.25, sustain: 0.15, release: 0.8 }
+      }).toDestination();
+      toneSynth.volume.value = -14;
+
+      tonePadSynth = new Tone.PolySynth(Tone.Synth, {
+        oscillator: { type: 'sine' },
+        envelope: { attack: 0.25, decay: 0.4, sustain: 0.4, release: 1.2 }
+      }).toDestination();
+      tonePadSynth.volume.value = -24;
+
+      const melody = [
+        'C5', 'E5', 'G5', 'B5', 'A5', 'G5', 'E5', null,
+        'F5', 'A5', 'G5', 'E5', 'D5', 'E5', 'C5', null,
+        'E5', 'G5', 'C6', 'B5', 'A5', 'G5', 'F5', 'E5',
+        'D5', 'F5', 'A5', 'G5', 'E5', 'D5', 'C5', null
+      ];
+      const chords = [
+        ['C4', 'E4', 'G4'],
+        ['F3', 'A3', 'C4'],
+        ['A3', 'C4', 'E4'],
+        ['G3', 'B3', 'D4']
+      ];
+
+      let step = 0;
+      let chordIdx = 0;
+
+      toneLoop = new Tone.Loop((time) => {
+        const note = melody[step % melody.length];
+        if (note && toneSynth) {
+          toneSynth.triggerAttackRelease(note, '8n', time);
+        }
+        step++;
+      }, '8n');
+
+      tonePadLoop = new Tone.Loop((time) => {
+        const chord = chords[chordIdx % chords.length];
+        if (chord && tonePadSynth) {
+          tonePadSynth.triggerAttackRelease(chord, '1m', time);
+        }
+        chordIdx++;
+      }, '1m');
+
+      toneLoop.start(0);
+      tonePadLoop.start(0);
+    }
+
+    async function startVinylMusic() {
+      const customSrc = getActiveCustomAudioSrc();
+      const audioEl = document.getElementById('customAudioPlayer');
+
+      // หากร้านตั้งค่าไฟล์เพลงเอง (อัปโหลดไฟล์หรือใส่ลิงก์) ให้เล่นไฟล์เพลงนั้นแทน Tone.js
+      if (customSrc && audioEl) {
+        try {
+          if (typeof Tone !== 'undefined' && Tone.Transport.state === 'started') {
+            Tone.Transport.pause();
+          }
+          if (audioEl.getAttribute('data-src') !== customSrc) {
+            audioEl.src = customSrc;
+            audioEl.setAttribute('data-src', customSrc);
+            audioEl.load();
+          }
+          await audioEl.play();
+          musicStarted = true;
+          isVinylSpinning = true;
+          userPausedMusic = false;
+          updateVinylUiState();
+          updateAudioAdminUi();
+          return true;
+        } catch (err) {
+          console.warn('ไม่สามารถเล่นไฟล์เพลงที่ตั้งค่าไว้ได้', err);
+          if (err && err.name === 'NotAllowedError') {
+            return false;
+          }
+          showToast('เล่นไฟล์เพลงที่ตั้งไว้ไม่สำเร็จ สลับกลับเป็นเพลงเริ่มต้นชั่วคราว', 'error');
+        }
+      }
+
+      // เล่นเสียงเพลงกล่องดนตรีเริ่มต้น (Tone.js)
+      try {
+        if (audioEl && !audioEl.paused) {
+          audioEl.pause();
+        }
+        if (typeof Tone === 'undefined') return false;
+        await Tone.start();
+        if (Tone.context.state !== 'running') {
+          await Tone.context.resume();
+        }
+        setupCuteMelody();
+        if (Tone.Transport.state !== 'started') {
+          Tone.Transport.start();
+        }
+        musicStarted = true;
+        isVinylSpinning = true;
+        userPausedMusic = false;
+        updateVinylUiState();
+        updateAudioAdminUi();
+        return true;
+      } catch (err) {
+        console.warn('ไม่สามารถเริ่มเล่นเสียงเพลงได้', err);
+        return false;
+      }
+    }
+
+    function pauseVinylMusic() {
+      try {
+        const audioEl = document.getElementById('customAudioPlayer');
+        if (audioEl && !audioEl.paused) {
+          audioEl.pause();
+        }
+        if (typeof Tone !== 'undefined' && Tone.Transport.state === 'started') {
+          Tone.Transport.pause();
+        }
+      } catch (err) {
+        console.warn('หยุดเพลงไม่สำเร็จ', err);
+      }
+      isVinylSpinning = false;
+      userPausedMusic = true;
+      updateVinylUiState();
+      updateAudioAdminUi();
+    }
+
+    async function toggleVinylSpin(evt) {
+      if (evt) evt.stopPropagation();
+      if (isVinylSpinning) {
+        pauseVinylMusic();
+        showToast('พักเสียงเพลงชั่วคราวแล้ว', 'info');
+      } else {
+        const ok = await startVinylMusic();
+        if (ok) {
+          const songLabel = appConfig.customAudioName || (appConfig.customAudioUrl ? 'เพลงที่กำหนดเอง' : (appConfig.shopName || 'Luvcheer Store'));
+          showToast(`กำลังเล่นเพลง ${songLabel} ♪`, 'success');
+        } else {
+          showToast('เบราว์เซอร์บล็อกเสียง กรุณาลองแตะอีกครั้ง', 'error');
+        }
+      }
+    }
+
+    function updateAudioAdminUi() {
+      const statusEl = document.getElementById('adminAudioStatusText');
+      const badgeEl = document.getElementById('adminAudioBadge');
+      const testBtn = document.getElementById('adminAudioTestBtn');
+
+      const hasUrl = Boolean((appConfig.customAudioUrl || '').trim());
+      const hasName = Boolean((appConfig.customAudioName || '').trim());
+
+      if (statusEl && badgeEl) {
+        if (hasUrl && hasName) {
+          statusEl.textContent = appConfig.customAudioName;
+          badgeEl.textContent = 'ไฟล์เพลงบนคลาวด์';
+        } else if (hasUrl) {
+          statusEl.textContent = appConfig.customAudioUrl.trim();
+          badgeEl.textContent = 'ลิงก์เพลงกำหนดเอง';
+        } else {
+          statusEl.textContent = 'เพลงกล่องดนตรีเริ่มต้น (Tone.js)';
+          badgeEl.textContent = 'เพลงเริ่มต้นของร้าน';
+        }
+      }
+
+      if (testBtn) {
+        testBtn.innerHTML = isVinylSpinning
+          ? `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg><span>หยุดเล่น</span>`
+          : `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>ทดลองเล่น</span>`;
+      }
+    }
+
+    async function toggleAdminAudioTest() {
+      const urlInput = document.getElementById('inputCustomAudioUrl');
+      if (urlInput) {
+        const typedUrl = urlInput.value.trim();
+        if (typedUrl !== appConfig.customAudioUrl) {
+          appConfig.customAudioUrl = typedUrl;
+          if (!typedUrl) appConfig.customAudioName = '';
+        }
+      }
+      await toggleVinylSpin();
+    }
+
+    async function handleAudioFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('audio/')) {
+        showToast('กรุณาเลือกไฟล์เสียง (เช่น MP3, M4A, WAV, OGG)', 'error');
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        showToast('กรุณาเลือกไฟล์เพลงขนาดไม่เกิน 15MB', 'error');
+        return;
+      }
+
+      const wasPlaying = isVinylSpinning;
+      pauseVinylMusic();
+      showToast('กำลังอัปโหลดไฟล์เพลงขึ้น Supabase Storage...', 'info');
+
+      try {
+        const publicUrl = await uploadFileToSupabaseStorage(file, 'audio');
+        appConfig.customAudioUrl = publicUrl;
+        appConfig.customAudioName = file.name;
+
+        const urlInput = document.getElementById('inputCustomAudioUrl');
+        if (urlInput) urlInput.value = publicUrl;
+
+        const audioEl = document.getElementById('customAudioPlayer');
+        if (audioEl) {
+          audioEl.src = publicUrl;
+          audioEl.setAttribute('data-src', publicUrl);
+          audioEl.load();
+        }
+
+        const saved = await saveConfigToSupabase(`อัปโหลดและบันทึกเพลง "${file.name}" เรียบร้อยแล้ว`);
+        updateAudioAdminUi();
+        if (saved && wasPlaying) {
+          await startVinylMusic();
+        }
+      } catch (err) {
+        showToast('อัปโหลดไฟล์เพลงไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ Storage Bucket'), 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function clearCustomAudio(silent = false) {
+      const wasPlaying = isVinylSpinning;
+      pauseVinylMusic();
+
+      const audioEl = document.getElementById('customAudioPlayer');
+      if (audioEl) {
+        audioEl.removeAttribute('src');
+        audioEl.removeAttribute('data-src');
+        audioEl.load();
+      }
+      const fileInput = document.getElementById('audioFileInput');
+      if (fileInput) fileInput.value = '';
+      const urlInput = document.getElementById('inputCustomAudioUrl');
+      if (urlInput) urlInput.value = '';
+
+      appConfig.customAudioName = '';
+      appConfig.customAudioUrl = '';
+
+      if (!silent) {
+        await saveConfigToSupabase('กลับไปใช้เพลงเริ่มต้นของร้านและบันทึกแล้ว');
+        updateAudioAdminUi();
+        if (wasPlaying) {
+          await startVinylMusic();
+        }
+      }
+    }
+
+    function setupAutoPlayOnFirstTouch() {
+      const unlockHandler = async (evt) => {
+        if (userPausedMusic || musicStarted) return;
+        if (evt.target && evt.target.closest && (evt.target.closest('#vinylPlayerBtn') || evt.target.closest('#shopLogoBtn'))) return;
+        const ok = await startVinylMusic();
+        if (ok) {
+          removeAutoPlayListeners();
+        }
+      };
+
+      function removeAutoPlayListeners() {
+        document.removeEventListener('pointerdown', unlockHandler, true);
+        document.removeEventListener('touchstart', unlockHandler, true);
+        document.removeEventListener('click', unlockHandler, true);
+        document.removeEventListener('keydown', unlockHandler, true);
+      }
+
+      document.addEventListener('pointerdown', unlockHandler, true);
+      document.addEventListener('touchstart', unlockHandler, true);
+      document.addEventListener('click', unlockHandler, true);
+      document.addEventListener('keydown', unlockHandler, true);
+    }
+
+    function handleMascotImgError() {
+      const frame = document.getElementById('mascotImgFrame');
+      const defaultSvg = document.getElementById('defaultMascotSvg');
+      if (frame) frame.classList.add('hidden');
+      if (defaultSvg) defaultSvg.classList.remove('hidden');
+    }
+
+    function renderSocialContactBar() {
+      const section = document.getElementById('socialContactSection');
+      const bar = document.getElementById('socialContactBar');
+      if (!bar) return;
+      const contacts = getConfiguredContacts();
+      if (contacts.length === 0) {
+        if (section) section.classList.add('hidden');
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      if (section) section.classList.remove('hidden');
+      bar.classList.remove('hidden');
+      bar.className = contacts.length === 1
+        ? 'grid grid-cols-1 gap-2'
+        : (contacts.length === 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2');
+
+      bar.innerHTML = contacts.map(c => `
+        <a
+          href="${escapeHtml(c.url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="py-2.5 px-2.5 rounded-2xl border shadow-sm flex items-center justify-center gap-1.5 font-title text-[12.5px] font-medium transition-all active:scale-95 ${c.bgClass}"
+        >
+          ${getSocialIconSvg(c.key)}
+          <span class="truncate">${escapeHtml(c.label)}</span>
+        </a>
+      `).join('');
+    }
+
+    function renderCustomerView() {
+      const shopNameEl = document.getElementById('displayShopName');
+      const shopTaglineEl = document.getElementById('displayShopTagline');
+      const accountHolderEl = document.getElementById('displayAccountHolder');
+      const amountTextEl = document.getElementById('displayAmountText');
+
+      const displayAmount = urlAmountOverride !== null ? urlAmountOverride : appConfig.amount;
+
+      if (shopNameEl) shopNameEl.textContent = appConfig.shopName || 'Luvcheer Store';
+      if (shopTaglineEl) shopTaglineEl.textContent = appConfig.shopTagline || 'ยินดีต้อนรับค่ะ • โอนง่าย สะดวก ปลอดภัย';
+      if (accountHolderEl) accountHolderEl.textContent = appConfig.accountHolder || 'ชื่อบัญชี • พรทิพย์ อินสว่าง';
+      if (amountTextEl) amountTextEl.textContent = formatMoney(displayAmount);
+
+      // โลโก้ร้านและโลโก้กลางแผ่นเสียง (รองรับการเปลี่ยนจากหลังบ้าน)
+      const activeLogoUrl = getActiveLogoUrl();
+      const shopLogoImg = document.getElementById('shopLogoImg');
+      const vinylLogoImg = document.getElementById('vinylLogoImg');
+      if (shopLogoImg && shopLogoImg.getAttribute('src') !== activeLogoUrl) shopLogoImg.src = activeLogoUrl;
+      if (vinylLogoImg && vinylLogoImg.getAttribute('src') !== activeLogoUrl) vinylLogoImg.src = activeLogoUrl;
+
+      // มาสคอต: ใช้รูปที่อัปโหลดเอง หรือใช้รูปเดียวกับโลโก้ร้านปัจจุบันเป็นค่าเริ่มต้น
+      const mascotFrame = document.getElementById('mascotImgFrame');
+      const customImg = document.getElementById('customMascotImg');
+      const defaultSvg = document.getElementById('defaultMascotSvg');
+      const mascotSrc = getActiveMascotUrl();
+      if (mascotSrc && customImg && mascotFrame) {
+        if (customImg.getAttribute('src') !== mascotSrc) {
+          customImg.src = mascotSrc;
+        }
+        mascotFrame.classList.remove('hidden');
+        if (defaultSvg) defaultSvg.classList.add('hidden');
+      }
+
+      // สร้างรายการการ์ดช่องทางโอนเงิน + การ์ดรายละเอียด (ไม่มีการ์ดโน้ตสลิป)
+      const container = document.getElementById('paymentCardsContainer');
+      let cardsHtml = '';
+
+      // 1) การ์ดช่องทางโอนเงินที่เปิดใช้งาน
+      const activeChannels = appConfig.channels.filter(c => c.enabled);
+      activeChannels.forEach(ch => {
+        cardsHtml += `
+          <div class="bg-white rounded-[24px] px-4 py-3.5 theme-card-soft border border-white flex items-center justify-between gap-2.5 transition-transform hover:scale-[1.01]">
+            <div class="flex items-center gap-3 min-w-0">
+              ${getChannelIconSvg(ch.type)}
+              <div class="w-[1.5px] h-10 rounded-full shrink-0" style="background-color: var(--border-soft);"></div>
+              <div class="min-w-0">
+                <p class="font-title text-[16px] sm:text-[17px] font-medium theme-text-main leading-snug truncate">${escapeHtml(ch.name)}</p>
+                <p class="font-body text-[14px] sm:text-[15px] theme-text-sub tracking-wide truncate">${escapeHtml(ch.number)}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="handleCopyButton(this, '${escapeJs(ch.number)}', 'คัดลอกเลข ${escapeJs(ch.name)} แล้ว')"
+              class="btn-berry shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-white font-title text-[14px] font-medium flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              <span>คัดลอก</span>
+            </button>
+          </div>
+        `;
+      });
+
+      // 2) การ์ดรายละเอียดด้านล่าง (ปรับไอคอนกล่องแชทหัวใจน่ารัก)
+      cardsHtml += `
+        <button
+          type="button"
+          onclick="openChatOrQrModal()"
+          class="w-full text-left hover:bg-white rounded-[24px] px-4 py-3.5 theme-card-soft border flex items-center gap-3 transition-all active:scale-[0.99]"
+          style="background-color: var(--detail-bg);"
+        >
+          <div class="w-12 h-12 rounded-2xl theme-bg-pale border-2 theme-border-soft shadow-sm flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 44 44" fill="none" class="w-9 h-9">
+              <path d="M22 8C13.7 8 7 13.4 7 20.2C7 24 9 27.3 12.2 29.6L10.6 35.6L17.2 32.5C18.7 32.8 20.3 33 22 33C30.3 33 37 27.6 37 20.2C37 13.4 30.3 8 22 8Z" stroke="var(--detail-icon)" stroke-width="2.6" stroke-linejoin="round" fill="#FFFFFF"/>
+              <path d="M22 25.5C22 25.5 16.5 22 16.5 18.6C16.5 16.8 18 15.6 19.6 15.6C20.7 15.6 21.5 16.2 22 17C22.5 16.2 23.3 15.6 24.4 15.6C26 15.6 27.5 16.8 27.5 18.6C27.5 22 22 25.5 22 25.5Z" fill="var(--detail-icon)"/>
+              <circle cx="33.5" cy="10.5" r="2" fill="#FDE047"/>
+            </svg>
+          </div>
+          <div class="w-[1.5px] h-10 rounded-full shrink-0" style="background-color: var(--border-soft);"></div>
+          <div class="min-w-0 flex-1">
+            <p class="font-title text-[16px] sm:text-[17px] font-medium theme-text-primary leading-snug">รายละเอียด</p>
+            <p class="font-body text-[14px] sm:text-[15px] theme-text-main">${escapeHtml(appConfig.detailsText)}</p>
+          </div>
+        </button>
+      `;
+
+      container.innerHTML = cardsHtml;
+      renderSocialContactBar();
+    }
+
+    /* ============================================================================
+       5. การคัดลอกข้อความ (รองรับทั้ง Clipboard API และ execCommand เพื่อความเสถียร)
+       ============================================================================ */
+    function copyTextValue(text, successMsg) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(successMsg || 'คัดลอกเรียบร้อยแล้ว!', 'success');
+        return true;
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเอง', 'error');
+        return false;
+      }
+    }
+
+    function handleCopyButton(btnEl, text, msg) {
+      const ok = copyTextValue(text, msg);
+      if (!ok) return;
+      const originalHtml = btnEl.innerHTML;
+      btnEl.innerHTML = `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span>สำเร็จ</span>
+      `;
+      btnEl.classList.add('ring-2', 'ring-pink-300');
+      setTimeout(() => {
+        btnEl.innerHTML = originalHtml;
+        btnEl.classList.remove('ring-2', 'ring-pink-300');
+      }, 1400);
+    }
+
+    /* ============================================================================
+       6. ระบบหลังบ้าน (Admin Backoffice Rendering & Actions)
+       ============================================================================ */
+    function renderAdminSettings() {
+      document.getElementById('inputShopName').value = appConfig.shopName;
+      document.getElementById('inputShopTagline').value = appConfig.shopTagline || '';
+      document.getElementById('inputAccountHolder').value = appConfig.accountHolder;
+      document.getElementById('inputAmount').value = Number(appConfig.amount).toFixed(2);
+      document.getElementById('inputDetails').value = appConfig.detailsText;
+      document.getElementById('inputLineUrl').value = appConfig.lineUrl || '';
+      document.getElementById('inputFacebookUrl').value = appConfig.facebookUrl || '';
+      document.getElementById('inputInstagramUrl').value = appConfig.instagramUrl || '';
+
+      const logoUrlInput = document.getElementById('inputLogoUrl');
+      if (logoUrlInput) logoUrlInput.value = appConfig.customLogoUrl || '';
+      const adminLogoPreview = document.getElementById('adminLogoPreviewImg');
+      if (adminLogoPreview) adminLogoPreview.src = getActiveLogoUrl();
+
+      const audioUrlInput = document.getElementById('inputCustomAudioUrl');
+      if (audioUrlInput) audioUrlInput.value = appConfig.customAudioUrl || '';
+
+      renderThemePresets();
+      renderAdminChannels();
+      updateAudioAdminUi();
+      updateGeneratedLink();
+      updateDbStatusBanner();
+    }
+
+    function renderAdminChannels() {
+      const listEl = document.getElementById('adminChannelsList');
+      listEl.innerHTML = appConfig.channels.map((ch, idx) => `
+        <div class="p-3.5 rounded-2xl theme-bg-pale border theme-border-soft space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" ${ch.enabled ? 'checked' : ''} onchange="updateChannelField(${idx}, 'enabled', this.checked)" class="sr-only peer" />
+                <div class="w-9 h-5 bg-gray-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-berry-600"></div>
+              </label>
+              <span class="text-xs font-medium theme-text-main">ช่องทางที่ ${idx + 1}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select onchange="handleBankTypeChange(${idx}, this.value)" class="max-w-[180px] sm:max-w-[210px] text-xs px-2 py-1 rounded-lg border theme-border-soft bg-white theme-text-main">
+                ${THAI_BANKS_LIST.map(bank => `<option value="${bank.code}" ${ch.type === bank.code ? 'selected' : ''}>${escapeHtml(bank.label)}</option>`).join('')}
+              </select>
+              ${appConfig.channels.length > 1 ? `
+                <button type="button" onclick="removePaymentChannel(${idx})" class="p-1 text-rose-500 hover:bg-rose-100 rounded-lg" title="ลบช่องทาง">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="text" value="${escapeHtml(ch.name)}" oninput="updateChannelField(${idx}, 'name', this.value)" placeholder="ชื่อธนาคาร / ช่องทาง" class="px-3 py-2 rounded-xl border theme-border-soft bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
+            <input type="text" value="${escapeHtml(ch.number)}" oninput="updateChannelField(${idx}, 'number', this.value)" placeholder="เลขบัญชี / เบอร์วอลเล็ท" class="px-3 py-2 rounded-xl border theme-border-soft bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateChannelField(index, field, value) {
+      if (!appConfig.channels[index]) return;
+      appConfig.channels[index][field] = value;
+    }
+
+    function handleBankTypeChange(index, newType) {
+      if (!appConfig.channels[index]) return;
+      const oldName = (appConfig.channels[index].name || '').trim();
+      const knownNames = THAI_BANKS_LIST.map(b => b.label.replace(/\s*\([^)]*\)$/, '').trim());
+      const fullLabels = THAI_BANKS_LIST.map(b => b.label.trim());
+      appConfig.channels[index].type = newType;
+
+      const selectedBank = THAI_BANKS_LIST.find(b => b.code === newType);
+      if (selectedBank && (!oldName || knownNames.includes(oldName) || fullLabels.includes(oldName))) {
+        appConfig.channels[index].name = selectedBank.label.replace(/\s*\([^)]*\)$/, '').trim();
+        renderAdminChannels();
+      }
+    }
+
+    function addNewPaymentChannel() {
+      appConfig.channels.push({
+        id: 'ch-' + Date.now(),
+        type: 'promptpay',
+        name: 'พร้อมเพย์ (PromptPay)',
+        number: '',
+        enabled: true
+      });
+      renderAdminChannels();
+      showToast('เพิ่มช่องทางโอนเงินใหม่แล้ว (กรอกเลขบัญชีแล้วกดบันทึก)', 'info');
+    }
+
+    function removePaymentChannel(index) {
+      appConfig.channels.splice(index, 1);
+      renderAdminChannels();
+    }
+
+    async function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('กรุณาเลือกไฟล์รูปโลโก้ขนาดไม่เกิน 5MB', 'error');
+        return;
+      }
+
+      showToast('กำลังอัปโหลดรูปโลโก้ขึ้น Supabase Storage...', 'info');
+      try {
+        const publicUrl = await uploadFileToSupabaseStorage(file, 'logo');
+        appConfig.customLogoUrl = publicUrl;
+        const urlInput = document.getElementById('inputLogoUrl');
+        if (urlInput) urlInput.value = publicUrl;
+        const previewImg = document.getElementById('adminLogoPreviewImg');
+        if (previewImg) previewImg.src = publicUrl;
+
+        await saveConfigToSupabase('อัปโหลดและบันทึกรูปโลโก้ใหม่เรียบร้อยแล้ว');
+        renderCustomerView();
+      } catch (err) {
+        showToast('อัปโหลดรูปโลโก้ไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ Storage Bucket'), 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function handleLogoUrlPreview(val) {
+      const trimmed = String(val || '').trim();
+      const previewImg = document.getElementById('adminLogoPreviewImg');
+      appConfig.customLogoUrl = trimmed;
+      if (previewImg) previewImg.src = getActiveLogoUrl();
+    }
+
+    async function clearCustomLogo() {
+      appConfig.customLogoUrl = '';
+      const fileInput = document.getElementById('logoFileInput');
+      if (fileInput) fileInput.value = '';
+      const urlInput = document.getElementById('inputLogoUrl');
+      if (urlInput) urlInput.value = '';
+      const previewImg = document.getElementById('adminLogoPreviewImg');
+      if (previewImg) previewImg.src = DEFAULT_LOGO_URL;
+
+      await saveConfigToSupabase('กลับไปใช้รูปโลโก้เริ่มต้นและบันทึกแล้ว');
+      renderCustomerView();
+    }
+
+    async function handleMascotUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('กรุณาเลือกไฟล์รูปมาสคอตขนาดไม่เกิน 5MB', 'error');
+        return;
+      }
+
+      showToast('กำลังอัปโหลดรูปมาสคอตขึ้น Supabase Storage...', 'info');
+      try {
+        const publicUrl = await uploadFileToSupabaseStorage(file, 'mascot');
+        appConfig.customMascotUrl = publicUrl;
+        await saveConfigToSupabase('อัปโหลดและบันทึกรูปมาสคอตใหม่เรียบร้อยแล้ว');
+        renderCustomerView();
+      } catch (err) {
+        showToast('อัปโหลดรูปมาสคอตไม่สำเร็จ: ' + (err.message || 'ตรวจสอบ Storage Bucket'), 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    async function clearCustomMascot() {
+      appConfig.customMascotUrl = '';
+      await saveConfigToSupabase('กลับไปใช้รูปโลโก้ร้านเป็นมาสคอตและบันทึกแล้ว');
+      renderCustomerView();
+    }
+
+    async function saveAdminSettings() {
+      const saveBtn = document.getElementById('saveSettingsBtn');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'กำลังบันทึก...';
+      }
+
+      try {
+        appConfig.shopName = document.getElementById('inputShopName').value.trim() || 'Luvcheer Store';
+        appConfig.shopTagline = document.getElementById('inputShopTagline').value.trim() || 'ยินดีต้อนรับค่ะ • โอนง่าย สะดวก ปลอดภัย';
+        appConfig.accountHolder = document.getElementById('inputAccountHolder').value.trim() || 'ชื่อบัญชี • พรทิพย์ อินสว่าง';
+        const parsedAmount = parseFloat(document.getElementById('inputAmount').value);
+        appConfig.amount = isNaN(parsedAmount) ? 0 : parsedAmount;
+        appConfig.detailsText = document.getElementById('inputDetails').value.trim() || 'โอนแล้วส่งสลิปให้ร้านทางแชท';
+        appConfig.lineUrl = document.getElementById('inputLineUrl').value.trim();
+        appConfig.facebookUrl = document.getElementById('inputFacebookUrl').value.trim();
+        appConfig.instagramUrl = document.getElementById('inputInstagramUrl').value.trim();
+        appConfig.customLogoUrl = (document.getElementById('inputLogoUrl')?.value || '').trim();
+
+        const audioUrlVal = (document.getElementById('inputCustomAudioUrl')?.value || '').trim();
+        if (audioUrlVal !== appConfig.customAudioUrl) {
+          appConfig.customAudioUrl = audioUrlVal;
+          appConfig.customAudioName = '';
+        }
+
+        const saved = await saveConfigToSupabase('บันทึกการตั้งค่าลงฐานข้อมูลเรียบร้อยแล้ว!');
+        renderCustomerView();
+        renderAdminSettings();
+        if (saved) {
+          urlAmountOverride = null; // ให้แสดงยอดเริ่มต้นใหม่ที่เพิ่งบันทึก
+          renderCustomerView();
+          switchView('customer');
+        }
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'บันทึกและดูหน้าลูกค้า';
+        }
+      }
+    }
+
+    /* สร้างลิงก์แสดงยอดเรียกเก็บเงินเฉพาะบิล (ไม่มีระบบล็อกยอดและไม่มีโน้ตสลิป) */
+    function updateGeneratedLink() {
+      const amt = document.getElementById('genAmount').value || '150.00';
+      const baseUrl = window.location.origin === 'null' || window.location.protocol === 'file:'
+        ? 'luvcheer-store-payment.html'
+        : (window.location.origin + window.location.pathname);
+      const url = `${baseUrl}?amount=${encodeURIComponent(amt)}`;
+      document.getElementById('generatedLinkOutput').value = url;
+    }
+
+    function applyGeneratedBillPreview() {
+      const amt = parseFloat(document.getElementById('genAmount').value);
+      urlAmountOverride = isNaN(amt) ? 150 : amt;
+      renderCustomerView();
+      switchView('customer');
+      showToast('เปิดหน้าลูกค้าตามยอดบิลที่สร้างเรียบร้อยแล้ว (ไม่ทับยอดเริ่มต้นในฐานข้อมูล)', 'success');
+    }
+
+    /* ============================================================================
+       7. Modal แชทร้านค้า / รีเซ็ตค่าเริ่มต้น และการสลับมุมมอง
+       ============================================================================ */
+    function openChatOrQrModal() {
+      const contacts = getConfiguredContacts();
+      if (contacts.length === 0) {
+        openInfoModal({
+          title: `ติดต่อแชท ${escapeHtml(appConfig.shopName || 'Luvcheer Store')}`,
+          body: `โอนเงินเรียบร้อยแล้ว สามารถส่งสลิปยืนยันในช่องทางแชทที่สั่งซื้อสินค้ากับทางร้าน <strong>${escapeHtml(appConfig.shopName || 'Luvcheer Store')}</strong> ได้เลยค่ะ`,
+          iconType: 'chat',
+          actions: [
+            { label: 'รับทราบ', primary: true, onClick: () => closeModal('infoModal') }
+          ]
+        });
+        return;
+      }
+
+      const listHtml = contacts.map(c => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border theme-border-soft theme-bg-pale text-left">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${getSocialIconSvg(c.key)}
+            <div class="min-w-0">
+              <p class="font-title text-xs font-medium theme-text-main leading-tight">${escapeHtml(c.label)}</p>
+              <p class="text-[10.5px] theme-text-muted truncate">${escapeHtml(c.url)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a
+              href="${escapeHtml(c.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-xl btn-berry text-white font-title text-[11px] font-medium"
+            >เปิดลิงก์</a>
+            <button
+              type="button"
+              onclick="copyTextValue('${escapeJs(c.url)}', 'คัดลอกลิงก์ ${escapeJs(c.label)} แล้ว')"
+              class="px-2.5 py-1.5 rounded-xl bg-white border theme-border-soft theme-text-primary font-title text-[11px] font-medium hover:opacity-90"
+            >คัดลอก</button>
+          </div>
+        </div>
+      `).join('');
+
+      openInfoModal({
+        title: `ช่องทางติดต่อ ${escapeHtml(appConfig.shopName || 'Luvcheer Store')}`,
+        body: `<p class="text-xs theme-text-muted mb-3">โอนเงินเรียบร้อยแล้วสามารถส่งสลิปให้ทางร้านได้ทุกช่องทางด้านล่างค่ะ</p><div class="space-y-2">${listHtml}</div>`,
+        iconType: 'chat',
+        actions: [
+          { label: 'ปิดหน้าต่าง', primary: false, onClick: () => closeModal('infoModal') }
+        ]
+      });
+    }
+
+    function openResetConfirmModal() {
+      openInfoModal({
+        title: 'รีเซ็ตกลับเป็นค่าเริ่มต้นร้าน?',
+        body: 'การตั้งค่า โทนสี รูปโลโก้ ไฟล์เพลง ช่องทางติดต่อ และช่องทางโอนเงินในฐานข้อมูล Supabase จะถูกรีเซ็ตกลับเป็นค่าเริ่มต้นของร้าน Luvcheer Store',
+        iconType: 'warn',
+        actions: [
+          {
+            label: 'ยืนยันรีเซ็ต',
+            primary: true,
+            onClick: async () => {
+              await clearCustomAudio(true);
+              localStorage.removeItem(CACHE_KEY_CONFIG);
+              urlAmountOverride = null;
+              appConfig = JSON.parse(JSON.stringify(DEFAULT_STORE_CONFIG));
+              applyTheme(appConfig.themePreset, appConfig.customThemeColor, appConfig.customAccentColor);
+              await saveConfigToSupabase('รีเซ็ตค่าเริ่มต้นของ Luvcheer Store ลงฐานข้อมูลแล้ว');
+              renderCustomerView();
+              renderAdminSettings();
+              closeModal('infoModal');
+            }
+          },
+          { label: 'ยกเลิก', primary: false, onClick: () => closeModal('infoModal') }
+        ]
+      });
+    }
+
+    function openInfoModal({ title, body, iconType, actions }) {
+      const iconMap = {
+        success: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+        chat: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`,
+        warn: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+        info: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+      };
+
+      document.getElementById('infoModalIcon').innerHTML = iconMap[iconType] || iconMap.info;
+      document.getElementById('infoModalTitle').textContent = title;
+      document.getElementById('infoModalBody').innerHTML = body;
+
+      const actionsEl = document.getElementById('infoModalActions');
+      actionsEl.innerHTML = '';
+      (actions || []).forEach(act => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = act.label;
+        btn.className = act.primary
+          ? 'px-5 py-2.5 rounded-2xl btn-berry text-white font-title text-sm font-medium'
+          : 'px-5 py-2.5 rounded-2xl theme-bg-pale hover:opacity-90 theme-text-main font-title text-sm font-medium';
+        btn.onclick = act.onClick;
+        actionsEl.appendChild(btn);
+      });
+
+      document.getElementById('infoModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function switchView(view) {
+      const custView = document.getElementById('customerView');
+      const admView = document.getElementById('adminView');
+
+      if (view === 'customer') {
+        custView.classList.remove('hidden');
+        admView.classList.add('hidden');
+        renderCustomerView();
+      } else {
+        custView.classList.add('hidden');
+        admView.classList.remove('hidden');
+        updateAdminAuthView();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchAdminTab(tabName) {
+      ['settings', 'linkgen'].forEach(t => {
+        const panel = document.getElementById('adminPanel-' + t);
+        const btn = document.getElementById('adminTab-' + t);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.className = 'admin-subtab px-4 py-2.5 rounded-2xl text-sm font-medium btn-berry text-white shadow-sm flex items-center gap-2 transition-all';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'admin-subtab px-4 py-2.5 rounded-2xl text-sm font-medium bg-white theme-text-main border theme-border-soft hover:opacity-90 flex items-center gap-2 transition-all';
+        }
+      });
+    }
+
+    /* Toast แจ้งเตือนมุมล่าง */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgStyle = type === 'error'
+        ? 'background-color: #E11D48; color: #FFFFFF;'
+        : 'background-color: var(--text-main); color: #FFFFFF;';
+
+      toast.className = 'pointer-events-auto px-4 py-2.5 rounded-full shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 animate-pop';
+      toast.setAttribute('style', bgStyle);
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-white/80 shrink-0"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    /* ป้องกัน XSS เมื่อแสดงข้อความ */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    /* เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บ */
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyTheme(appConfig.themePreset, appConfig.customThemeColor, appConfig.customAccentColor);
+      renderCustomerView();
+      updateVinylUiState();
+      setupAutoPlayOnFirstTouch();
+      initSupabaseAuthListener();
+      await Promise.all([
+        fetchConfigFromSupabase(),
+        checkAdminSession()
+      ]);
+    });
+  </script>
+</body>
+</html>
